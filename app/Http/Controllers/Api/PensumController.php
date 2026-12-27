@@ -3,89 +3,128 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\AssignBatchPensumRequest;
+use App\Http\Requests\DuplicatePensumRequest;
+use App\Http\Requests\StorePensumRequest;
+use App\Http\Requests\UpdatePensumRequest;
+use App\Http\Resources\PensumResource;
+use App\Services\PensumService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class PensumController extends Controller
 {
-    // 1. Listar todas las carreras activas
-    public function carreras(): JsonResponse
-    {
-        $carreras = DB::table('carreras')
-            ->where('estatus', 1)
-            ->select('id', 'codigo', 'nombre')
-            ->get();
+    public function __construct(
+        protected PensumService $pensumService
+    ) {}
 
-        return response()->json([
-            'status' => 'ok',
-            'data' => $carreras,
-        ]);
-    }
-
-    // 2. Obtener el pensum completo de una carrera agrupado por semestre con sus prelaciones
     public function pensumPorCarrera(int $idCarrera): JsonResponse
     {
-        $carrera = DB::table('carreras')->where('id', $idCarrera)->first();
+        return $this->ejecutarAccion(
+            fn () => response()->json($this->pensumService->verPorCarreraLegacy($idCarrera)),
+            'Carrera no encontrada.'
+        );
+    }
 
-        if (!$carrera) {
-            return response()->json(['status' => 'error', 'mensaje' => 'Carrera no encontrada'], 404);
-        }
+    public function index(Request $request): JsonResponse
+    {
+        $idCarrera = $request->filled('id_carrera') ? $request->integer('id_carrera') : null;
 
-        // Obtener materias del pensum de esa carrera
-        $registros = DB::table('pensums as p')
-            ->join('semestres as s', 'p.id_semestre', '=', 's.id')
-            ->join('materias as m', 'p.id_materia', '=', 'm.id')
-            ->join('tipo_materia as tm', 'm.id_tipo_materia', '=', 'tm.id')
-            ->where('p.id_carrera', $idCarrera)
-            ->where('p.estatus', 1)
-            ->orderBy('s.id')
-            ->orderBy('m.codigo')
-            ->select(
-                's.id as id_semestre',
-                's.nombre as semestre',
-                'm.id as id_materia',
-                'm.codigo',
-                'm.nombre as materia',
-                'p.unidades_credito as uc',
-                'tm.nombre as tipo'
-            )
-            ->get();
+        return $this->respuestaOk(
+            PensumResource::collection($this->pensumService->listarActivos($idCarrera))
+        );
+    }
 
-        // Obtener prelaciones de esa carrera
-        $prelaciones = DB::table('prelaciones as pr')
-            ->join('materias as m_req', 'pr.id_materia_preladora', '=', 'm_req.id')
-            ->where('pr.id_carrera', $idCarrera)
-            ->where('pr.estatus', 1)
-            ->select('pr.id_materia_prelada', 'm_req.codigo', 'm_req.nombre')
-            ->get()
-            ->groupBy('id_materia_prelada');
+    public function inhabilitados(Request $request): JsonResponse
+    {
+        $idCarrera = $request->filled('id_carrera') ? $request->integer('id_carrera') : null;
 
-        // Agrupar por semestre y adjuntar prelaciones a cada materia
-        $semestresAgrupados = $registros->groupBy('semestre')->map(function ($materias, $nombreSemestre) use ($prelaciones) {
-            return [
-                'semestre' => $nombreSemestre,
-                'total_uc' => $materias->sum('uc'),
-                'materias' => $materias->map(function ($m) use ($prelaciones) {
-                    $reqs = $prelaciones->get($m->id_materia, collect())->map(function ($r) {
-                        return $r->codigo . ' (' . $r->nombre . ')';
-                    })->values();
+        return $this->respuestaOk(
+            PensumResource::collection($this->pensumService->listarInhabilitados($idCarrera))
+        );
+    }
 
-                    return [
-                        'codigo' => $m->codigo,
-                        'nombre' => $m->materia,
-                        'uc' => $m->uc,
-                        'tipo' => $m->tipo,
-                        'prelaciones' => $reqs,
-                    ];
-                })->values(),
-            ];
-        })->values();
+    public function store(StorePensumRequest $request): JsonResponse
+    {
+        $pensum = $this->pensumService->crear($request->validated());
+
+        return $this->respuestaOk(
+            new PensumResource($pensum),
+            'Materia asignada al pensum correctamente.',
+            201
+        );
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        return $this->ejecutarAccion(
+            fn () => $this->respuestaOk(new PensumResource($this->pensumService->obtener($id))),
+            'Registro de pensum no encontrado.'
+        );
+    }
+
+    public function update(UpdatePensumRequest $request, int $id): JsonResponse
+    {
+        return $this->ejecutarAccion(
+            fn () => $this->respuestaOk(
+                new PensumResource($this->pensumService->actualizar($id, $request->validated())),
+                'Registro de pensum actualizado correctamente.'
+            ),
+            'Registro de pensum no encontrado.'
+        );
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        return $this->ejecutarAccion(
+            fn () => $this->respuestaOk(
+                new PensumResource($this->pensumService->desactivar($id)),
+                'Materia removida del pensum correctamente.'
+            ),
+            'Registro de pensum no encontrado.'
+        );
+    }
+
+    public function desasignar(int $id): JsonResponse
+    {
+        return $this->ejecutarAccion(
+            function () use ($id): JsonResponse {
+                $this->pensumService->desasignar($id);
+
+                return $this->respuestaOk(null, 'Materia desasignada del pensum correctamente.');
+            },
+            'Registro de pensum no encontrado.'
+        );
+    }
+
+    public function verPorCarrera(int $idCarrera): JsonResponse
+    {
+        return $this->ejecutarAccion(
+            fn () => $this->respuestaOk($this->pensumService->verPorCarrera($idCarrera)),
+            'Carrera no encontrada.'
+        );
+    }
+
+    public function asignarLoteMaterias(AssignBatchPensumRequest $request): JsonResponse
+    {
+        $asignadas = $this->pensumService->asignarLoteMaterias($request->validated());
 
         return response()->json([
             'status' => 'ok',
-            'carrera' => $carrera,
-            'pensum' => $semestresAgrupados,
-        ]);
+            'message' => 'Materias asignadas al pensum correctamente.',
+            'total_asignadas' => $asignadas->count(),
+            'data' => PensumResource::collection($asignadas),
+        ], 201);
+    }
+
+    public function clonarPensum(DuplicatePensumRequest $request): JsonResponse
+    {
+        $resumen = $this->pensumService->clonarPensum($request->validated());
+
+        return $this->respuestaOk(
+            $resumen,
+            'Pensum clonado correctamente.',
+            201
+        );
     }
 }
