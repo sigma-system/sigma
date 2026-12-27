@@ -97,9 +97,10 @@
                     <a href="{{ route('prueba.pensum', array_filter(['carrera' => $idCarrera > 0 ? $idCarrera : null, 'estado' => $verInhabilitados ? 'inhabilitados' : null])) }}">Cancelar</a>
                 </p>
             </form>
-            <form method="POST" action="{{ route('prueba.pensum.unassign', $pensumEditar->id) }}">
+            <form method="POST" action="{{ route('prueba.pensum.destroy', $pensumEditar->id) }}">
                 @csrf
                 @method('DELETE')
+                <input type="hidden" name="desde_editar" value="1">
                 <p>
                     <button type="submit">Desasignar Materia</button>
                 </p>

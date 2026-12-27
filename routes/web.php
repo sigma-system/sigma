@@ -29,7 +29,6 @@ Route::patch('/prueba/materias/{materia}/habilitar', [AcademicoPruebaController:
 Route::post('/prueba/pensum/lote', [AcademicoPruebaController::class, 'asignarLotePensum'])->name('prueba.pensum.lote');
 Route::post('/prueba/pensum/clonar', [AcademicoPruebaController::class, 'clonarPensum'])->name('prueba.pensum.clonar');
 Route::put('/prueba/pensum/{pensum}', [AcademicoPruebaController::class, 'actualizarPensum'])->name('prueba.pensum.update');
-Route::delete('/prueba/pensum/{pensum}/desasignar', [AcademicoPruebaController::class, 'desasignarPensum'])->name('prueba.pensum.unassign');
 Route::delete('/prueba/pensum/{pensum}', [AcademicoPruebaController::class, 'inhabilitarPensum'])->name('prueba.pensum.destroy');
 Route::patch('/prueba/pensum/{pensum}/habilitar', [AcademicoPruebaController::class, 'habilitarPensum'])->name('prueba.pensum.enable');
 

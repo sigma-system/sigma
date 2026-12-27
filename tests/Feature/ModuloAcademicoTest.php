@@ -273,9 +273,7 @@ test('pensum soporta verPorCarrera, asignarLoteMaterias y clonarPensum sin expon
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.materia.codigo', 'ING-101');
 
-    $this->deleteJson('/api/pensum/9999/desasignar')->assertStatus(404);
-    $this->deleteJson("/api/pensum/{$pensumM2->id}/desasignar")->assertOk();
-    expect(Pensum::find($pensumM2->id))->toBeNull();
+    expect($pensumM2->fresh()->estatus)->toBeFalse();
 
     $this->postJson('/api/pensum/clonar', [
         'id_carrera_origen' => $origen->id,
@@ -293,6 +291,15 @@ test('pensum soporta verPorCarrera, asignarLoteMaterias y clonarPensum sin expon
     $this->getJson("/api/pensum/carrera/{$destino->id}")
         ->assertOk()
         ->assertJsonPath('data.total_unidades_credito', 10);
+
+    $this->postJson('/api/pensum/lote', [
+        'id_carrera' => $origen->id,
+        'id_semestre' => $sem2->id,
+        'materias' => [$m2->id],
+    ])->assertCreated();
+
+    expect($pensumM2->fresh()->estatus)->toBeTrue();
+    expect($pensumM2->fresh()->id_semestre)->toBe($sem2->id);
 });
 
 test('prelaciones valida semestres, maneja 404, separa inhabilitadas y verifica requisitos del estudiante', function () {
@@ -460,6 +467,13 @@ test('vistas modulares HTML cargan sin errores y permiten desasignar materias de
         ->assertSee('Sumatoria UC 1er Semestre')
         ->assertSee('Total UC del Pensum');
 
-    $this->delete(route('prueba.pensum.unassign', $pensum->id))->assertRedirect();
-    expect(Pensum::find($pensum->id))->toBeNull();
+    $this->delete(route('prueba.pensum.destroy', $pensum->id), ['desde_editar' => 1])
+        ->assertRedirect(route('prueba.pensum', ['carrera' => $car->id]));
+
+    expect($pensum->fresh())->not->toBeNull();
+    expect($pensum->fresh()->estatus)->toBeFalse();
+
+    $this->get(route('prueba.pensum', ['carrera' => $car->id]))
+        ->assertOk()
+        ->assertSee('<td>Disponible</td>', false);
 });

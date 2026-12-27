@@ -57,7 +57,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pensum/carrera/{idCarrera}', [PensumController::class, 'verPorCarrera'])->whereNumber('idCarrera');
     Route::post('/pensum/lote', [PensumController::class, 'asignarLoteMaterias']);
     Route::post('/pensum/clonar', [PensumController::class, 'clonarPensum']);
-    Route::delete('/pensum/{id}/desasignar', [PensumController::class, 'desasignar'])->whereNumber('id');
     Route::apiResource('pensum', PensumController::class);
 
     Route::get('/prelaciones/inhabilitadas', [PrelacionController::class, 'inhabilitadas']);

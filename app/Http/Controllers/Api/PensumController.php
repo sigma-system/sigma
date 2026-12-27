@@ -85,18 +85,6 @@ class PensumController extends Controller
         );
     }
 
-    public function desasignar(int $id): JsonResponse
-    {
-        return $this->ejecutarAccion(
-            function () use ($id): JsonResponse {
-                $this->pensumService->desasignar($id);
-
-                return $this->respuestaOk(null, 'Materia desasignada del pensum correctamente.');
-            },
-            'Registro de pensum no encontrado.'
-        );
-    }
-
     public function verPorCarrera(int $idCarrera): JsonResponse
     {
         return $this->ejecutarAccion(

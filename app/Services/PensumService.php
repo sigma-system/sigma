@@ -53,15 +53,6 @@ class PensumService extends BaseAcademicoService
         return $pensum->load($this->relaciones());
     }
 
-    public function desasignar(int $idPensum): int
-    {
-        $pensum = Pensum::findOrFail($idPensum);
-        $idCarrera = $pensum->id_carrera;
-        $pensum->delete();
-
-        return $idCarrera;
-    }
-
     public function verPorCarrera(int $idCarrera): array
     {
         $carrera = Carrera::findOrFail($idCarrera);

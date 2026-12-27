@@ -455,26 +455,21 @@ class AcademicoPruebaController extends Controller
         );
     }
 
-    public function desasignarPensum(int $pensum): RedirectResponse
+    public function inhabilitarPensum(Request $request, int $pensum): RedirectResponse
     {
         return $this->ejecutarRedireccion(
-            function () use ($pensum): RedirectResponse {
-                $idCarrera = $this->pensumService->desasignar($pensum);
+            function () use ($request, $pensum): RedirectResponse {
+                $registro = $this->pensumService->desactivar($pensum);
 
-                return redirect()
-                    ->route('prueba.pensum', ['carrera' => $idCarrera])
-                    ->with('exito', 'Materia desasignada del pensum correctamente.');
+                if ($request->boolean('desde_editar')) {
+                    return redirect()
+                        ->route('prueba.pensum', ['carrera' => $registro->id_carrera])
+                        ->with('exito', 'Asignación inhabilitada del pensum correctamente.');
+                }
+
+                return back()->with('exito', 'Registro de pensum inhabilitado correctamente.');
             },
             'prueba.pensum',
-            'Registro de pensum no encontrado.'
-        );
-    }
-
-    public function inhabilitarPensum(int $pensum): RedirectResponse
-    {
-        return $this->cambiarEstatusRegistro(
-            fn () => $this->pensumService->desactivar($pensum),
-            'Registro de pensum inhabilitado correctamente.',
             'Registro de pensum no encontrado.'
         );
     }
