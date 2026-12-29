@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
 use App\Services\Horarios\HorarioService;
+use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,7 @@ class HorarioController extends Controller
 
     /**
      * Obtener los bloques asignados a una oferta (profesor_seccion).
+     * exclusivo para administradores y coordinadores.
      */
     public function horarioSeccion(int $idProfesorSeccion): JsonResponse
     {
@@ -111,7 +113,7 @@ class HorarioController extends Controller
 
         return response()->json([
             'ok'      => true,
-            'message' => 'Bloque horario eliminado correctamente.',
+            'message' => 'Bloque horario ha sido desactivado correctamente.',
         ]);
     }
 }
