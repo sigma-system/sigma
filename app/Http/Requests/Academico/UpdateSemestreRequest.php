@@ -1,6 +1,7 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Academico;
+
 
 use App\Http\Requests\Concerns\ResolvesRouteId;
 use Illuminate\Foundation\Http\FormRequest;

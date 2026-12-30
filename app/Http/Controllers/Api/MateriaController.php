@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreMateriaRequest;
-use App\Http\Requests\UpdateMateriaRequest;
+use App\Http\Requests\Academico\StoreMateriaRequest;
+use App\Http\Requests\Academico\UpdateMateriaRequest;
 use App\Http\Resources\MateriaResource;
 use App\Http\Resources\TipoMateriaResource;
 use App\Services\Academico\MateriaService;

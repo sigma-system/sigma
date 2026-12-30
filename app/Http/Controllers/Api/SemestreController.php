@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreSemestreRequest;
-use App\Http\Requests\UpdateSemestreRequest;
+use App\Http\Requests\Academico\StoreSemestreRequest;
+use App\Http\Requests\Academico\UpdateSemestreRequest;
 use App\Http\Resources\SemestreResource;
 use App\Services\Academico\SemestreService;
 use Illuminate\Http\JsonResponse;

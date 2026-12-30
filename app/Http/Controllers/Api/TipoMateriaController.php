@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreTipoMateriaRequest;
-use App\Http\Requests\UpdateTipoMateriaRequest;
+use App\Http\Requests\Academico\StoreTipoMateriaRequest;
+use App\Http\Requests\Academico\UpdateTipoMateriaRequest;
 use App\Http\Resources\TipoMateriaResource;
 use App\Services\Academico\TipoMateriaService;
 use Illuminate\Http\JsonResponse;

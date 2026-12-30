@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePrelacionRequest;
-use App\Http\Requests\UpdatePrelacionRequest;
+use App\Http\Requests\Academico\StorePrelacionRequest;
+use App\Http\Requests\Academico\UpdatePrelacionRequest;
 use App\Http\Resources\PrelacionResource;
 use App\Services\Academico\PrelacionService;
 use Illuminate\Http\JsonResponse;

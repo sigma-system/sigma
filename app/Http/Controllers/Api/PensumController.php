@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\AssignBatchPensumRequest;
-use App\Http\Requests\DuplicatePensumRequest;
-use App\Http\Requests\StorePensumRequest;
-use App\Http\Requests\UpdatePensumRequest;
+use App\Http\Requests\Academico\AssignBatchPensumRequest;
+use App\Http\Requests\Academico\DuplicatePensumRequest;
+use App\Http\Requests\Academico\StorePensumRequest;
+use App\Http\Requests\Academico\UpdatePensumRequest;
 use App\Http\Resources\PensumResource;
 use App\Services\Academico\PensumService;
 use Illuminate\Http\JsonResponse;

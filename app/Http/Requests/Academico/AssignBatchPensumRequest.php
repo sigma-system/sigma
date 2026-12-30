@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Academico;
 
 use App\Http\Requests\Concerns\ValidatesPensumUniqueness;
 use Illuminate\Foundation\Http\FormRequest;
