@@ -29,9 +29,9 @@ return new class extends Migration
             ON u.id = ur.id_usuarios
         JOIN roles r
             ON ur.id_rol = r.id
-        WHERE u.estatus = 1
-            AND ur.estatus = 1
-            AND r.estatus = 1
+        WHERE u.estatus = true
+            AND ur.estatus = true
+            AND r.estatus = true
         ORDER BY u.apellidos ASC, u.nombres ASC");
     }
 
