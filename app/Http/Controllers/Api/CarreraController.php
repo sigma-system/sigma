@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreCarreraRequest;
-use App\Http\Requests\UpdateCarreraRequest;
+use App\Http\Requests\Academico\StoreCarreraRequest;
+use App\Http\Requests\Academico\UpdateCarreraRequest;
 use App\Http\Resources\CarreraResource;
 use App\Services\Academico\CarreraService;
 use Illuminate\Http\JsonResponse;

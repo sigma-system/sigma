@@ -41,7 +41,7 @@ class InscripcionController extends Controller
         ], 200);
     }
 
-    public function show($id)
+    public function show(int $id)
     {
         $inscripcion = Inscripcione::with([
             'usuario',
@@ -79,7 +79,7 @@ class InscripcionController extends Controller
         ], 201);
     }
 
-    public function agregarMaterias(Request $request, $id)
+    public function agregarMaterias(Request $request,int $id)
     {
         $datos = $request->validate([
             'materias'   => 'required|array|min:1',
@@ -96,9 +96,9 @@ class InscripcionController extends Controller
         ], 200);
     }
 
-    public function retirarMateria($id)
+    public function retirarMateria(int $id)
     {
-        $detalle = $this->inscripcionService->retirarMateria((int) $id);
+        $detalle = $this->inscripcionService->retirarMateria($id);
 
         return response()->json([
             'status'  => 'ok',
@@ -106,7 +106,7 @@ class InscripcionController extends Controller
             'datos'   => $detalle,
         ], 200);
     }
-    public function planilla(Request $request, $usuario)
+    public function planilla(Request $request, int $usuario)
     {
         $query = Inscripcione::with([
             'usuario',
@@ -117,7 +117,7 @@ class InscripcionController extends Controller
             'inscripcion_materias' => function ($q) {
                 $q->where('estatus', 1)->with('profesor_seccion');
             },
-        ])->where('id_usuario', (int) $usuario);
+        ])->where('id_usuario', $usuario);
 
         if ($request->filled('id_periodo_academico')) {
             $query->where('id_periodo_academico', $request->integer('id_periodo_academico'));
@@ -147,7 +147,7 @@ class InscripcionController extends Controller
         ], 200);
     }
 
-    public function nomina($id)
+    public function nomina(int $id)
     {
         $oferta = \App\Models\ProfesorSeccion::with([
             'usuario',
@@ -155,14 +155,14 @@ class InscripcionController extends Controller
             'seccione',
             'carrera',
             'periodo_academico',
-        ])->findOrFail((int) $id);
+        ])->findOrFail($id);
 
         $inscritos = \App\Models\InscripcionMateria::with([
             'inscripcione.usuario',
             'inscripcione.carrera',
             'inscripcione.seccione',
         ])
-            ->where('id_profesor_seccion', (int) $id)
+            ->where('id_profesor_seccion', $id)
             ->where('estatus', 1)
             ->get();
 
