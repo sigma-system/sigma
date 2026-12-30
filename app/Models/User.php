@@ -11,22 +11,54 @@ class User extends Authenticatable
     use HasApiTokens;
     use HasFactory;
 
-    protected $table = 'users';
-
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
+    protected $table = 'usuarios';
 
     protected $hidden = [
-        'password',
-        'remember_token',
+        'clave',
+    ];
+
+    protected $casts = [
+        'fecha_nacimiento' => 'datetime',
+        'estatus' => 'bool',
     ];
 
     protected $fillable = [
-        'name',
-        'email',
-        'email_verified_at',
-        'password',
-        'remember_token',
+        'nombres',
+        'apellidos',
+        'cedula',
+        'genero',
+        'fecha_nacimiento',
+        'estado',
+        'municipio',
+        'parroquia',
+        'telefono',
+        'correo',
+        'clave',
+        'estatus',
     ];
+
+    public function getAuthPassword()
+    {
+        return $this->clave;
+    }
+
+    public function asistencias()
+    {
+        return $this->hasMany(Asistencia::class, 'id_usuario');
+    }
+
+    public function inscripciones()
+    {
+        return $this->hasMany(Inscripcione::class, 'id_usuario');
+    }
+
+    public function profesor_seccions()
+    {
+        return $this->hasMany(ProfesorSeccion::class, 'id_usuario');
+    }
+
+    public function usuario_rols()
+    {
+        return $this->hasMany(UsuarioRol::class, 'id_usuarios');
+    }
 }
