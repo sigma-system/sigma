@@ -16,8 +16,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // Busca por correo o por cédula (cambia 'cedula' si tu columna en la tabla users tiene otro nombre)
-        $usuario = User::where('email', $request->user)
+        $usuario = User::where('correo', $request->user)
             ->orWhere('cedula', $request->user)
             ->first();
 
