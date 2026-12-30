@@ -20,7 +20,7 @@ class AuthController extends Controller
             ->orWhere('cedula', $request->user)
             ->first();
 
-        if (! $usuario || ! Hash::check($request->password, $usuario->password)) {
+        if (! $usuario || ! Hash::check($request->password, $usuario->clave)) {
             return response()->json([
                 'message' => 'Usuario o contraseña incorrectos.'
             ], 401);
