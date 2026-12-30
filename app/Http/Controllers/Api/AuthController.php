@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -26,11 +27,24 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if (! $usuario->estatus) {
+            return response()->json([
+                'message' => 'Este usuario se encuentra inactivo.',
+            ], 403);
+        }
+
+        $roles = DB::table('usuario_rol')
+            ->join('roles', 'usuario_rol.id_rol', '=', 'roles.id')
+            ->where('usuario_rol.id_usuarios', $usuario->id)
+            ->where('usuario_rol.estatus', true)
+            ->pluck('roles.nombre');
+
         $token = $usuario->createToken('sigma-mobile')->plainTextToken;
 
         return response()->json([
             'token' => $token,
             'user' => $usuario,
+            'roles' => $roles,
         ], 200);
     }
 
