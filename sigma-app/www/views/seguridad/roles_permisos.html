@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es" hidden>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roles y Permisos · SIGMA</title>
+  <link rel="stylesheet" href="/assets/css/security.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-mark"><img src="/assets/img/logo-sigma.svg" alt="SIGMA"></div>
+      <h2 class="sidebar-title">Seguridad y control de acceso</h2>
+      <p class="sidebar-text">Cuentas, roles y permisos del Sistema Universitario.</p>
+      <nav class="nav" aria-label="Módulo de seguridad">
+        <a class="nav-link" href="/modules/seguridad/usuarios.html">Gestión de Usuarios</a>
+        <a class="nav-link" id="navRolesLink" href="/modules/seguridad/roles_permisos.html" aria-current="page">Roles y Permisos</a>
+        <a class="nav-link" id="navRegisterLink" href="/modules/auth/register.html">Formulario de Registro</a>
+        <a class="nav-link" id="navDashboardLink" href="/">Volver al Dashboard</a>
+      </nav>
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </aside>
+
+    <main class="main">
+      <header class="page-head">
+        <h1>Roles y Permisos por Módulo</h1>
+        <p>Define los roles del sistema y qué puede hacer cada uno en cada módulo.</p>
+      </header>
+
+      <div class="feedback" id="feedback" role="alert" hidden></div>
+
+      <section class="panel" aria-labelledby="h-roles">
+        <div class="panel-head">
+          <h2 id="h-roles">Roles</h2>
+          <a class="btn btn-primary" id="btnNuevoRol" href="#modal-nuevo-rol">Nuevo rol</a>
+        </div>
+        <div class="table-wrap">
+          <table class="table stack">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Estatus</th>
+                <th scope="col" class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="rolesBody">
+              <tr><td colspan="4" class="empty-row">Cargando roles…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-matriz">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-matriz">Matriz de permisos</h2>
+            <p>Activa los interruptores para asignar permisos al rol seleccionado.</p>
+          </div>
+        </div>
+        <form id="matrizForm" class="panel">
+          <div class="matrix-bar">
+            <div class="form-field">
+              <label for="matriz-rol">Rol</label>
+              <select class="select" id="matriz-rol" name="rol"></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table matrix">
+              <thead>
+                <tr>
+                  <th scope="col">Módulo</th>
+                  <th scope="col">Ver</th>
+                  <th scope="col">Crear</th>
+                  <th scope="col">Editar</th>
+                  <th scope="col">Eliminar</th>
+                </tr>
+              </thead>
+              <tbody id="matrizBody"></tbody>
+            </table>
+          </div>
+          <div class="panel-foot">
+            <button class="btn btn-primary" id="btnGuardarPermisos" type="submit">Guardar permisos</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Nuevo Rol -->
+  <div class="modal" id="modal-nuevo-rol" role="dialog" aria-modal="true" aria-labelledby="t-nuevo-rol">
+    <a class="modal-backdrop" href="#" data-close-modal aria-label="Cerrar"></a>
+    <div class="modal-dialog">
+      <h2 id="t-nuevo-rol">Nuevo rol</h2>
+      <form id="formNuevoRol">
+        <div class="form-grid">
+          <div class="form-field span-2">
+            <label for="nuevo-rol-nombre">Nombre</label>
+            <input class="input" id="nuevo-rol-nombre" name="nombre" placeholder="Nombre del rol" required>
+          </div>
+          <div class="form-field span-2">
+            <label for="nuevo-rol-desc">Descripción</label>
+            <textarea class="input" id="nuevo-rol-desc" name="descripcion" placeholder="¿Qué hace este rol?"></textarea>
+          </div>
+          <div class="form-field span-2">
+            <label for="nuevo-rol-estatus">Estatus</label>
+            <select class="select" id="nuevo-rol-estatus" name="estatus">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-soft" href="#" data-close-modal>Cancelar</a>
+          <button class="btn btn-primary" type="submit">Crear rol</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editar Rol -->
+  <div class="modal" id="modal-editar-rol" role="dialog" aria-modal="true" aria-labelledby="t-editar-rol">
+    <a class="modal-backdrop" href="#" data-close-modal aria-label="Cerrar"></a>
+    <div class="modal-dialog">
+      <h2 id="t-editar-rol">Editar rol</h2>
+      <form id="formEditarRol">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="form-field span-2">
+            <label for="editar-rol-nombre">Nombre</label>
+            <input class="input" id="editar-rol-nombre" name="nombre" placeholder="Nombre del rol" required>
+          </div>
+          <div class="form-field span-2">
+            <label for="editar-rol-desc">Descripción</label>
+            <textarea class="input" id="editar-rol-desc" name="descripcion" placeholder="¿Qué hace este rol?"></textarea>
+          </div>
+          <div class="form-field span-2">
+            <label for="editar-rol-estatus">Estatus</label>
+            <select class="select" id="editar-rol-estatus" name="estatus">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-soft" href="#" data-close-modal>Cancelar</a>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Eliminar Rol -->
+  <div class="modal" id="modal-eliminar-rol" role="alertdialog" aria-modal="true" aria-labelledby="t-eliminar-rol">
+    <a class="modal-backdrop" href="#" data-close-modal aria-label="Cerrar"></a>
+    <div class="modal-dialog modal-sm">
+      <h2 id="t-eliminar-rol">Eliminar rol</h2>
+      <p id="deleteRoleText">Se eliminará el rol y sus permisos asignados. Esta acción no se puede deshacer.</p>
+      <form id="formEliminarRol">
+        <div class="form-actions">
+          <a class="btn btn-soft" href="#" data-close-modal>Cancelar</a>
+          <button class="btn btn-danger" type="submit">Eliminar rol</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/auth.js"></script>
+  <script src="/assets/js/core/ui.js"></script>
+  <script src="/assets/js/modules/roles.js"></script>
+</body>
+</html>

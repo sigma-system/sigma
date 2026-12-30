@@ -1,0 +1,78 @@
+/* ===== SIGMA · Estilos de módulos académicos (conservados de proyecto/assets/css/styles.css) ===== */
+:root{
+  --sigma-bg:#eaf2ff; --sigma-soft:#edf4ff; --sigma-blue:#58a6ff; --sigma-blue-2:#2f80ed;
+  --sigma-navy:#1b3a6b; --sigma-navy-2:#23467f; --sigma-text:#5b6b85; --sigma-line:#d7e5fb;
+  --radius-lg:28px; --radius-md:14px; --shadow:0 24px 60px rgba(35,70,127,.16);
+  --font:'Nunito','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{font-family:var(--font);background:var(--sigma-bg);color:var(--sigma-navy);margin:0;min-height:100vh}
+:focus-visible{outline:3px solid var(--sigma-blue);outline-offset:2px}
+
+.sigma-input{background:var(--sigma-soft);border:2px solid transparent;border-radius:var(--radius-md);height:42px;font-size:.78rem;color:var(--sigma-navy);padding:0 16px;transition:.2s}
+.sigma-input::placeholder{color:#6d7f9d}
+.sigma-input:focus{background:#fff;border-color:var(--sigma-blue);box-shadow:0 0 0 4px rgba(88,166,255,.18)}
+.btn-sigma{background:var(--sigma-blue);border:0;color:#fff;font-weight:800;font-size:.8rem;border-radius:var(--radius-md);height:42px;padding:0 22px;box-shadow:0 10px 22px rgba(88,166,255,.38);transition:.2s}
+.btn-sigma:hover{background:var(--sigma-blue-2);color:#fff;transform:translateY(-2px);box-shadow:0 14px 26px rgba(47,128,237,.4)}
+.btn-sigma:active{transform:none}
+
+/* ---------- Layout interno ---------- */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:248px;flex-shrink:0;background:linear-gradient(190deg,#1b3a6b,#2a5aa3 70%,#3f7fcf);color:#fff;padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;transition:transform .25s}
+.sidebar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem;letter-spacing:.12em;margin-bottom:26px;padding-left:6px;color:#fff;text-decoration:none}
+.sidebar .brand img{width:34px;height:auto;background:#fff;border-radius:8px;padding:3px}
+.sidebar-title{font-size:.68rem;opacity:.75;margin:0 0 8px 8px;text-transform:uppercase;letter-spacing:.06em}
+.sidebar a.nav-item{display:flex;align-items:center;gap:10px;color:#e6f0ff;text-decoration:none;font-weight:700;font-size:.85rem;padding:11px 14px;border-radius:var(--radius-md);margin-bottom:4px;transition:.2s}
+.sidebar a.nav-item:hover{background:rgba(255,255,255,.14);transform:translateX(3px)}
+.sidebar a.nav-item.active{background:#fff;color:var(--sigma-navy-2);box-shadow:0 8px 18px rgba(10,30,70,.25)}
+.sidebar .nav-divider{height:1px;background:rgba(255,255,255,.2);margin:12px 6px}
+.sidebar .user-box{margin-top:auto;background:rgba(255,255,255,.13);border-radius:var(--radius-md);padding:12px 14px;font-size:.75rem}
+.sidebar .user-box strong{display:block;font-size:.85rem}
+.sidebar .user-box button{margin-top:6px;padding:0;border:0;background:none;color:#cfe3ff;font-weight:700;font-size:.72rem;cursor:pointer}
+.sidebar .user-box button:hover{color:#fff;text-decoration:underline}
+.main-area{flex:1;min-width:0;padding:26px clamp(16px,3vw,40px)}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.menu-btn{display:none;border:0;background:#fff;border-radius:12px;width:42px;height:42px;box-shadow:0 6px 16px rgba(35,70,127,.14)}
+.page-title{font-weight:900;font-size:1.6rem;margin:0}
+.page-sub{color:var(--sigma-text);font-size:.85rem;margin:0}
+.panel{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:22px}
+.panel h3{font-size:1.05rem;font-weight:800;margin:0 0 14px}
+.form-label{font-weight:700;font-size:.75rem;color:var(--sigma-navy-2)}
+textarea.sigma-input{height:auto;padding:12px 16px}
+
+/* Tablas */
+.table-sigma{--bs-table-bg:transparent;margin:0;font-size:.85rem;vertical-align:middle}
+.table-sigma thead th{background:var(--sigma-soft);color:var(--sigma-navy-2);font-weight:800;border:0;white-space:nowrap}
+.table-sigma thead th:first-child{border-radius:12px 0 0 12px}.table-sigma thead th:last-child{border-radius:0 12px 12px 0}
+.table-sigma tbody tr{transition:background .15s}.table-sigma tbody tr:hover{background:#f5f9ff}
+.table-sigma td{border-color:var(--sigma-line)}
+.row-danger{background:#fff1f1!important}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#58a6ff,#2f5fa8);color:#fff;font-weight:800;font-size:.75rem;display:inline-grid;place-items:center;margin-right:10px}
+
+/* Botones rápidos de estado */
+.estado-group{display:inline-flex;gap:6px;flex-wrap:wrap}
+.estado-group .btn{border-radius:99px;font-size:.72rem;font-weight:800;padding:4px 13px;border-width:2px}
+.btn-check:checked+.btn-outline-success{background:#2eaa6a;border-color:#2eaa6a;color:#fff}
+.btn-check:checked+.btn-outline-danger{background:#e5484d;border-color:#e5484d;color:#fff}
+.btn-check:checked+.btn-outline-warning{background:#f5a524;border-color:#f5a524;color:#fff}
+.btn-light-sigma{background:var(--sigma-soft);color:var(--sigma-navy-2);font-weight:800;border:0;border-radius:var(--radius-md);height:42px;padding:0 18px;transition:.2s}
+.btn-light-sigma:hover{background:#dbe9ff}
+.nota-input{width:78px;text-align:center;height:36px;padding:0 6px}
+.nota-def{font-weight:900;font-size:1rem}
+.nota-def.ok{color:#2eaa6a}.nota-def.bad{color:#e5484d}
+.nav-tabs-sigma{border:0;gap:8px;margin-bottom:18px}
+.nav-tabs-sigma .nav-link{border:0;border-radius:99px;font-weight:800;font-size:.85rem;color:var(--sigma-navy-2);background:#fff}
+.nav-tabs-sigma .nav-link.active{background:var(--sigma-blue);color:#fff}
+.progress{height:12px;border-radius:99px;background:var(--sigma-soft)}
+.stat{background:var(--sigma-soft);border-radius:var(--radius-md);padding:14px 18px}
+.stat b{font-size:1.5rem;font-weight:900;display:block}.stat span{font-size:.75rem;color:var(--sigma-text)}
+.alert{border-radius:var(--radius-md);font-size:.82rem;font-weight:700;border:0}
+.alert-success{background:#dff5e9;color:#17703f}.alert-danger{background:#fde4e4;color:#a12a2e}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  .sidebar{position:fixed;z-index:1040;transform:translateX(-100%)}
+  .sidebar.open{transform:none}.menu-btn{display:grid;place-items:center}
+}
+@media(max-width:576px){.page-title{font-size:1.3rem}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
