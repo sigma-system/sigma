@@ -28,13 +28,13 @@ class AdminUserSeeder extends Seeder
                 'apellidos'        => 'Sistema SIGMA',
                 'cedula'           => 'V-00000000',
                 'genero'           => 'Masculino',
-                'fecha_Nacimiento' => '1990-01-01',
+                'fecha_nacimiento' => '1990-01-01',
                 'estado'           => 'Carabobo',
                 'municipio'        => 'Guacara',
                 'parroquia'        => 'Guacara',
                 'telefono'         => '04120000000',
                 'clave'            => Hash::make('123456'),
-                'estatus'          => 1,
+                'estatus'          => true,
             ]
         );
 

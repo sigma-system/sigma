@@ -45,10 +45,10 @@ return new class extends Migration
             ON h.id_profesor_seccion = ps.id
         JOIN bloque_horario bh
             ON bh.id = h.id_bloque_horario
-        WHERE i.estatus = 1
-            AND im.estatus = 1
-            AND ps.estatus = 1
-            AND h.estatus = 1
+        WHERE i.estatus = true
+            AND im.estatus = true
+            AND ps.estatus = true
+            AND h.estatus = true
         ORDER BY
             CASE h.dia_semana
                 WHEN 'Lunes'     THEN 1
