@@ -13,15 +13,14 @@ async function apiRequest(endpoint, options = {}) {
         headers
     });
 
-    // Si el token venció o no está autenticado, redirigir al login
-    if (response.status === 401) {
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401 && !endpoint.includes("/login")) {
         localStorage.removeItem("sigma_token");
         localStorage.removeItem("sigma_user");
         window.location.href = "index.html";
         return;
     }
-
-    const data = await response.json();
 
     if (!response.ok) {
         throw new Error(data.message || `Error HTTP ${response.status}`);

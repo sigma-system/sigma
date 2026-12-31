@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
-    public function login(Request $request)
+ public function login(Request $request)
     {
         $request->validate([
             'user' => ['required', 'string'],
@@ -23,7 +23,7 @@ class AuthController extends Controller
 
         if (! $usuario || ! Hash::check($request->password, $usuario->clave)) {
             return response()->json([
-                'message' => 'Usuario o contraseña incorrectos.'
+                'message' => 'Usuario o contraseña incorrectos.',
             ], 401);
         }
 
@@ -33,21 +33,51 @@ class AuthController extends Controller
             ], 403);
         }
 
-        $roles = DB::table('usuario_rol')
+        // Roles activos del usuario
+        $rolesData = DB::table('usuario_rol')
             ->join('roles', 'usuario_rol.id_rol', '=', 'roles.id')
             ->where('usuario_rol.id_usuarios', $usuario->id)
             ->where('usuario_rol.estatus', true)
-            ->pluck('roles.nombre');
+            ->where('roles.estatus', true)
+            ->select('roles.id', 'roles.nombre')
+            ->get();
+
+        $roleIds = $rolesData->pluck('id');
+
+        // Permisos agrupados: { "Administrador": { "Usuarios": ["ver", "crear", ...] } }
+        $filasPermisos = DB::table('rol_permisos')
+            ->join('roles', 'rol_permisos.id_rol', '=', 'roles.id')
+            ->join('modulos', 'rol_permisos.id_modulo', '=', 'modulos.id')
+            ->join('permisos', 'rol_permisos.id_permiso', '=', 'permisos.id')
+            ->whereIn('rol_permisos.id_rol', $roleIds)
+            ->where('rol_permisos.estatus', true)
+            ->where('modulos.estatus', true)
+            ->where('permisos.estatus', true)
+            ->select(
+                'roles.nombre as rol',
+                'modulos.nombre as modulo',
+                'permisos.nombre as permiso'
+            )
+            ->get();
+
+        $permisosPorRol = [];
+        foreach ($filasPermisos as $fila) {
+            $rolKey = mb_strtolower(trim($fila->rol));
+            $modKey = trim($fila->modulo);
+            $permKey = mb_strtolower(trim($fila->permiso));
+
+            $permisosPorRol[$rolKey][$modKey][] = $permKey;
+        }
 
         $token = $usuario->createToken('sigma-mobile')->plainTextToken;
 
         return response()->json([
             'token' => $token,
             'user' => $usuario,
-            'roles' => $roles,
+            'roles' => $rolesData->pluck('nombre')->values(),
+            'permisos' => $permisosPorRol,
         ], 200);
     }
-
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

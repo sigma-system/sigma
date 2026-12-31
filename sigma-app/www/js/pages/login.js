@@ -26,7 +26,6 @@ btnToggle.addEventListener("click", () => {
 
 // 3. Accion del Formulario.
 formLogin.addEventListener("submit", async (evento) => {
-
     // Evita que la página se recargue sola (comportamiento por defecto de los <form>)
     evento.preventDefault();
     ocultarError();
@@ -51,16 +50,20 @@ formLogin.addEventListener("submit", async (evento) => {
             method: "POST",
             body: JSON.stringify({
                 user: usuario,
-                password: password
-            })
+                password: password,
+            }),
         });
 
-        // 5. Si Laravel respondió bien, guardamos el token y los datos del usuario
-        guardarSesion(respuesta.token, respuesta.user);
+        // 5. Si Laravel respondió bien, guardamos el token, el usuario y los roles
+        guardarSesion(
+            respuesta.token,
+            respuesta.user,
+            respuesta.roles || [],
+            respuesta.permisos || {}
+        );
 
-        // 6. Redirigimos al panel principal (cambia "dashboard.html" por el nombre de tu siguiente vista)
+        // 6. Redirigimos al panel principal
         window.location.href = "dashboard.html";
-
     } catch (error) {
         // Si Laravel devuelve error (ej. credenciales incorrectas), lo mostramos en pantalla
         mostrarError(error.message || "Usuario o contraseña incorrectos.");
