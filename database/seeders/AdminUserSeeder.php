@@ -45,10 +45,74 @@ class AdminUserSeeder extends Seeder
                 'id_rol'      => $rolAdmin->id,
             ],
             [
-                'estatus'    => 1,
+                'estatus'    => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]
         );
+
+        // 4. Crear permisos base
+        $permisos = ['ver', 'crear', 'editar', 'eliminar'];
+        $permisoIds = [];
+
+        foreach ($permisos as $nombrePermiso) {
+            DB::table('permisos')->updateOrInsert(
+                ['nombre' => $nombrePermiso],
+                [
+                    'estatus'    => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]
+            );
+
+            $permisoIds[] = DB::table('permisos')
+                ->where('nombre', $nombrePermiso)
+                ->value('id');
+        }
+
+        // 5. Crear módulos base (coinciden con RUTAS_MODULOS en panel.js)
+        $modulos = [
+            ['nombre' => 'Usuarios',            'descripcion' => 'Gestión de cuentas de usuarios'],
+            ['nombre' => 'Roles y Permisos',    'descripcion' => 'Administración de roles y accesos'],
+            ['nombre' => 'Asistencias',         'descripcion' => 'Control y pase de lista'],
+            ['nombre' => 'Notas',               'descripcion' => 'Registro y consulta de calificaciones'],
+            ['nombre' => 'Reportes Asistencia', 'descripcion' => 'Reportes y estadísticas de asistencia'],
+        ];
+
+        $moduloIds = [];
+
+        foreach ($modulos as $mod) {
+            DB::table('modulos')->updateOrInsert(
+                ['nombre' => $mod['nombre']],
+                [
+                    'descripcion' => $mod['descripcion'],
+                    'estatus'     => true,
+                    'created_at'  => now(),
+                    'updated_at'  => now(),
+                ]
+            );
+
+            $moduloIds[] = DB::table('modulos')
+                ->where('nombre', $mod['nombre'])
+                ->value('id');
+        }
+
+        // 6. Asignar todos los módulos y permisos al rol Administrador
+        foreach ($moduloIds as $idModulo) {
+            foreach ($permisoIds as $idPermiso) {
+                DB::table('rol_permisos')->updateOrInsert(
+                    [
+                        'id_rol'     => $rolAdmin->id,
+                        'id_modulo'  => $idModulo,
+                        'id_permiso' => $idPermiso,
+                    ],
+                    [
+                        'estatus'    => true,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
+            }
+        }
     }
 }
