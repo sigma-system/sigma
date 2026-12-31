@@ -1,0 +1,124 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Reportes de Asistencia</h1>
+        <p class="text-muted small mb-0">Porcentaje de asistencia por materia. El límite de inasistencias es 25 %.</p>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnExportarReporteCsv" disabled>
+        <i class="bi bi-download me-1"></i>Exportar CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerta de estado / API -->
+  <div id="reportesAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Alerta de límite de inasistencias -->
+  <div id="reportesLimiteAlert" class="alert alert-danger d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-bookmark-fill"></i></span>
+        <div>
+          <div class="text-muted small">Materias</div>
+          <div class="h5 fw-bold mb-0" id="statRepTotal">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></span>
+        <div>
+          <div class="text-muted small">Al día</div>
+          <div class="h5 fw-bold mb-0" id="statRepAlDia">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></span>
+        <div>
+          <div class="text-muted small">En alerta</div>
+          <div class="h5 fw-bold mb-0" id="statRepAlerta">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-percent"></i></span>
+        <div>
+          <div class="text-muted small">Promedio</div>
+          <div class="h5 fw-bold mb-0" id="statRepPromedio">0%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros y tabla -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="row g-2 mb-3 align-items-end">
+      <div class="col-6 col-md-3">
+        <label for="repPeriodo" class="form-label small fw-semibold mb-1">Periodo</label>
+        <select class="form-select" id="repPeriodo">
+          <option value="2026-I">2026-I</option>
+          <option value="2025-II">2025-II</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-5">
+        <label for="repSearch" class="form-label small fw-semibold mb-1">Buscar materia</label>
+        <input type="search" class="form-control" id="repSearch" placeholder="Nombre de la materia…" autocomplete="off" />
+      </div>
+      <div class="col-6 col-md-4">
+        <label for="repEstadoFilter" class="form-label small fw-semibold mb-1">Estado</label>
+        <select class="form-select" id="repEstadoFilter">
+          <option value="">Todos</option>
+          <option value="aldia">Al día</option>
+          <option value="alerta">Supera el límite</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle sigma-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Materia</th>
+            <th scope="col" class="text-center">Clases</th>
+            <th scope="col" class="text-center">Asistencias</th>
+            <th scope="col" class="text-center">Inasistencias</th>
+            <th scope="col" style="min-width: 170px;">% Asistencia</th>
+            <th scope="col" class="text-end">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="repTableBody">
+          <tr>
+            <td colspan="6" class="sigma-empty-state">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+              Cargando reporte…
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle de Materia -->
+<div class="modal fade" id="modalDetalleReporte" tabindex="-1" aria-labelledby="modalDetalleReporteTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h2 class="modal-title h5 fw-bold" id="modalDetalleReporteTitle">Detalle de asistencia</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="modalDetalleReporteBody"></div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

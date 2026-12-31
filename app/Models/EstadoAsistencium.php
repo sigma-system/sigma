@@ -36,6 +36,11 @@ class EstadoAsistencium extends Model
 		'estatus'
 	];
 
+	public function scopeActivos($query)
+	{
+		return $query->where('estatus', true);
+	}
+
 	public function asistencias()
 	{
 		return $this->hasMany(Asistencia::class, 'id_estado_asistencia');

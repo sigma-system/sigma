@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             PensumSeeder::class,
             BloqueHorarioSeeder::class,
+            EstadoAsistenciaSeeder::class,
         ]);
     }
 }

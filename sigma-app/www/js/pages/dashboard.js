@@ -1,4 +1,4 @@
-verificarAutenticacion();
+verificarAutenticacion("../index.html");
 
 const user = obtenerUsuario();
 const rawRoles = obtenerRoles();
@@ -9,32 +9,27 @@ const ROLES_CONFIG = {
   administrador: {
     titulo: "Administrador",
     icono: "bi-shield-lock",
-    desc: "Configuración general, gestión de usuarios, roles, permisos y auditoría.",
-    url: "views/dashboards/administrador/dashboard.html"
+    desc: "Configuración general, gestión de usuarios, roles, permisos y auditoría."
   },
   coordinador: {
     titulo: "Coordinador",
     icono: "bi-diagram-3",
-    desc: "Carreras, pensum, oferta académica, secciones, horarios y reportes.",
-    url: "views/dashboards/coordinador/dashboard.html"
+    desc: "Carreras, pensum, oferta académica, secciones, horarios y reportes."
   },
   secretaria: {
     titulo: "Secretaría",
     icono: "bi-folder2-open",
-    desc: "Registros estudiantiles, inscripciones, períodos y justificativos.",
-    url: "views/dashboards/secretaria/dashboard.html"
+    desc: "Registros estudiantiles, inscripciones, períodos y justificativos."
   },
   profesor: {
     titulo: "Profesor",
     icono: "bi-person-workspace",
-    desc: "Gestión de secciones asignadas, pase de lista y carga de notas.",
-    url: "views/dashboards/profesor/dashboard.html"
+    desc: "Gestión de secciones asignadas, pase de lista y carga de notas."
   },
   estudiante: {
     titulo: "Estudiante",
     icono: "bi-mortarboard",
-    desc: "Consulta independiente por carrera: pensum, inscripción, notas y asistencias.",
-    url: "views/dashboards/estudiante/dashboard.html"
+    desc: "Consulta independiente por carrera: pensum, inscripción, notas y asistencias."
   }
 };
 
@@ -60,17 +55,21 @@ if (rolesValidos.length === 0) {
     const col = document.createElement("div");
     col.className = "col";
     col.innerHTML = `
-      <a href="${cfg.url}" class="sigma-card">
+      <button type="button" class="sigma-card w-100 text-start border-0" data-rol="${clave}">
         <div class="sigma-icon-box">
           <i class="bi ${cfg.icono}"></i>
         </div>
         <div class="sigma-card-title">${cfg.titulo}</div>
         <p class="sigma-card-desc">${cfg.desc}</p>
-        <span class="sigma-btn-action">
+        <span class="sigma-btn-action w-100">
           Ingresar <i class="bi bi-arrow-right-short fs-6"></i>
         </span>
-      </a>
+      </button>
     `;
+    col.querySelector("button").addEventListener("click", () => {
+      establecerRolActivo(clave);
+      window.location.href = "panel/panel.html";
+    });
     rolesGrid.appendChild(col);
   });
 }

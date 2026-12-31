@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMA — Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/panel/panel.css" />
+</head>
+<body>
+
+  <div class="sigma-layout">
+    <!-- Sidebar fijo en escritorio -->
+    <aside class="sigma-sidebar d-none d-lg-flex p-3">
+      <a href="../dashboard.html" class="sigma-brand mb-4 px-2">
+        <span class="sigma-symbol">&Sigma;</span>
+        <span class="sigma-word-vertical">SIGMA</span>
+      </a>
+
+      <nav class="d-flex flex-column gap-1 flex-grow-1" id="desktopMenu"></nav>
+
+      <div class="border-top pt-3 d-flex flex-column gap-1">
+        <a href="../dashboard.html" class="sigma-nav-link">
+          <i class="bi bi-arrow-left-right"></i><span>Cambiar rol</span>
+        </a>
+        <button type="button" class="sigma-nav-link text-danger" onclick="cerrarSesion('../../index.html')">
+          <i class="bi bi-box-arrow-right"></i><span>Salir</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Offcanvas en móvil / APK -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom">
+        <div class="sigma-brand">
+          <span class="sigma-symbol">&Sigma;</span>
+          <span class="sigma-word-vertical">SIGMA</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column p-3">
+        <nav class="d-flex flex-column gap-1 flex-grow-1" id="mobileMenu"></nav>
+        <div class="border-top pt-3 d-flex flex-column gap-1">
+          <a href="../dashboard.html" class="sigma-nav-link">
+            <i class="bi bi-arrow-left-right"></i><span>Cambiar rol</span>
+          </a>
+          <button type="button" class="sigma-nav-link text-danger" onclick="cerrarSesion('../../index.html')">
+            <i class="bi bi-box-arrow-right"></i><span>Salir</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="sigma-main">
+      <header class="sigma-topbar d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light border d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <span class="fw-bold" id="moduleTitle">Inicio</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-none" id="btnRefreshModule" title="Actualizar datos del módulo">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span class="d-none d-md-inline ms-1">Actualizar</span>
+          </button>
+          <span class="badge rounded-pill text-bg-primary px-3 py-2" id="topbarRole">Rol</span>
+          <span class="small fw-semibold d-none d-sm-inline" id="topbarUser">Usuario</span>
+        </div>
+      </header>
+
+      <main class="p-3 p-md-4 flex-grow-1">
+        <section id="homeSection">
+          <div class="sigma-hero mb-4">
+            <p class="mb-1 small" style="opacity: 0.9;">Sistema Universitario SIGMA</p>
+            <h1 class="h4 fw-bold mb-1" id="heroGreeting">Bienvenido</h1>
+            <p class="mb-0 small" id="roleSummary" style="opacity: 0.92;"></p>
+          </div>
+          <h2 class="h6 fw-bold mb-3">Módulos y permisos activos</h2>
+          <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="permisosGrid"></div>
+        </section>
+
+        <div id="moduleContainer" class="d-none"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Contenedor global de notificaciones Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sigmaToastContainer" style="z-index: 1090;"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../js/core/config.js"></script>
+  <script src="../../js/core/api.js"></script>
+  <script src="../../js/core/auth.js"></script>
+  <script src="../../js/modulos/usuarios.js"></script>
+  <script src="../../js/modulos/roles_permisos.js"></script>
+  <script src="../../js/modulos/asistencias.js"></script>
+  <script src="../../js/modulos/notas.js"></script>
+  <script src="../../js/modulos/reportes_asistencia.js"></script>
+  <script src="../../js/pages/panel.js"></script>
+</body>
+</html>

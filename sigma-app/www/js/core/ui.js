@@ -57,14 +57,14 @@
     host.innerHTML = `
       <aside class="sidebar" id="sidebar">
         <a class="brand" href="${homeUrl}">
-          <img src="/assets/img/logo-sigma.svg" alt="SIGMA">
+          <img src="../../img/logo-sigma.svg" alt="SIGMA">
           SIGMA
         </a>
         <p class="sidebar-title">Asistencias y notas</p>
         ${items
           .map(
             ([h, t, icon]) =>
-              `<a class="nav-item ${page === h ? "active" : ""}" href="/modules/academico/${h}">
+              `<a class="nav-item ${page === h ? "active" : ""}" href="${h}">
                 <i class="bi ${icon}"></i>${escapeHtml(t)}
               </a>`
           )

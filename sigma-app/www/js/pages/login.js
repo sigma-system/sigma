@@ -63,7 +63,8 @@ formLogin.addEventListener("submit", async (evento) => {
         );
 
         // 6. Redirigimos al panel principal
-        window.location.href = "dashboard.html";
+        // 6. Redirigimos al selector de roles dentro de views/
+        window.location.href = "views/dashboard.html";
     } catch (error) {
         // Si Laravel devuelve error (ej. credenciales incorrectas), lo mostramos en pantalla
         mostrarError(error.message || "Usuario o contraseña incorrectos.");

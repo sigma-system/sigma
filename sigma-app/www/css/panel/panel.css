@@ -1,0 +1,234 @@
+:root {
+  --sigma-bg: #ebf2fb;
+  --sigma-surface: #ffffff;
+  --sigma-soft: #eef4fc;
+  --sigma-navy: #123b7c;
+  --sigma-blue-top: #184999;
+  --sigma-blue-mid: #2b74d6;
+  --sigma-blue-bot: #7eb8f7;
+  --sigma-border: #dce8f7;
+  --sigma-muted: #6c7c93;
+  --sidebar-width: 260px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--sigma-bg);
+  color: var(--sigma-navy);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.sigma-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sigma-sidebar {
+  width: var(--sidebar-width);
+  background: var(--sigma-surface);
+  border-right: 1px solid var(--sigma-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sigma-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.sigma-symbol {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(180deg, #164694 0%, #56a2ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sigma-word-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #4f9cff;
+  line-height: 1;
+}
+
+.sigma-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--sigma-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sigma-nav-link:hover,
+.sigma-nav-link.active {
+  background-color: var(--sigma-soft);
+  color: var(--sigma-blue-mid);
+}
+
+.sigma-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sigma-topbar {
+  background-color: var(--sigma-surface);
+  border-bottom: 1px solid var(--sigma-border);
+  padding: 12px 20px;
+}
+
+.sigma-hero {
+  background: linear-gradient(160deg, var(--sigma-blue-top) 0%, var(--sigma-blue-mid) 55%, var(--sigma-blue-bot) 100%);
+  border-radius: 20px;
+  padding: 20px;
+  color: #fff;
+}
+
+.sigma-frame {
+  width: 100%;
+  min-height: calc(100vh - 110px);
+  border: none;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.sigma-module-fade {
+  animation: sigmaFadeIn 0.18s ease-out;
+}
+
+@keyframes sigmaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sigma-stat-card {
+  background: var(--sigma-surface);
+  border: 1px solid var(--sigma-border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  height: 100%;
+}
+
+.sigma-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.sigma-card-panel {
+  background: var(--sigma-surface);
+  border: 1px solid var(--sigma-border);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(18, 59, 124, 0.04);
+}
+
+.sigma-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--sigma-soft);
+  color: var(--sigma-blue-mid);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sigma-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--sigma-muted);
+  border-bottom-color: var(--sigma-border);
+  white-space: nowrap;
+}
+
+.sigma-table tbody td {
+  vertical-align: middle;
+  border-bottom-color: #eef3fa;
+}
+
+.sigma-empty-state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--sigma-muted);
+}
+
+.sigma-empty-state i {
+  font-size: 2rem;
+  opacity: 0.55;
+}
+
+.sigma-nota-input {
+  min-width: 72px;
+  max-width: 90px;
+  text-align: center;
+}
+
+.sigma-row-alert {
+  background-color: #fff5f5 !important;
+}
+
+.sigma-spinner-box {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sigma-module-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sigma-btn-primary {
+  background: linear-gradient(135deg, var(--sigma-blue-top) 0%, var(--sigma-blue-mid) 100%);
+  border: none;
+  color: #fff;
+}
+
+.sigma-btn-primary:hover,
+.sigma-btn-primary:focus {
+  color: #fff;
+  filter: brightness(0.95);
+}
+
+.sigma-btn-primary:disabled {
+  opacity: 0.55;
+  filter: none;
+}

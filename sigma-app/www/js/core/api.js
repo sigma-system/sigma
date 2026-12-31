@@ -18,7 +18,13 @@ async function apiRequest(endpoint, options = {}) {
     if (response.status === 401 && !endpoint.includes("/login")) {
         localStorage.removeItem("sigma_token");
         localStorage.removeItem("sigma_user");
-        window.location.href = "index.html";
+        const targetWindow = window.top || window;
+        const pathname = targetWindow.location.pathname.replace(/\\/g, "/");
+        const viewsIdx = pathname.indexOf("/views/");
+        const loginUrl = viewsIdx !== -1
+            ? `${pathname.slice(0, viewsIdx)}/index.html`
+            : "index.html";
+        targetWindow.location.href = loginUrl;
         return;
     }
 

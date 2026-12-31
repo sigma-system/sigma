@@ -36,6 +36,11 @@ class Permiso extends Model
 		'estatus'
 	];
 
+	public function scopeActivos($query)
+	{
+		return $query->where('estatus', true);
+	}
+
 	public function rol_permisos()
 	{
 		return $this->hasMany(RolPermiso::class, 'id_permiso');

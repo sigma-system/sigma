@@ -56,6 +56,11 @@ class ProfesorSeccion extends Model
 		'estatus'
 	];
 
+	public function scopeActivos($query)
+	{
+		return $query->where('estatus', true);
+	}
+
 	public function carrera()
 	{
 		return $this->belongsTo(Carrera::class, 'id_carrera');

@@ -1,0 +1,150 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Pase de Lista (Asistencias)</h1>
+        <p class="text-muted small mb-0">Registra y actualiza la asistencia diaria por materia, sección y fecha.</p>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" id="btnTodosPresentes">
+        <i class="bi bi-check2-all me-1"></i>Marcar todos presentes
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerta de estado / API -->
+  <div id="asistenciasAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></span>
+        <div>
+          <div class="text-muted small">Estudiantes</div>
+          <div class="h5 fw-bold mb-0" id="statAsisTotal">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></span>
+        <div>
+          <div class="text-muted small">Presentes</div>
+          <div class="h5 fw-bold mb-0" id="statAsisPresentes">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-danger-subtle text-danger"><i class="bi bi-x-circle-fill"></i></span>
+        <div>
+          <div class="text-muted small">Ausentes</div>
+          <div class="h5 fw-bold mb-0" id="statAsisAusentes">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-warning-subtle text-warning"><i class="bi bi-exclamation-circle-fill"></i></span>
+        <div>
+          <div class="text-muted small">Justificados</div>
+          <div class="h5 fw-bold mb-0" id="statAsisJustificados">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario principal -->
+  <form id="asistenciaForm" class="d-flex flex-column gap-3" novalidate>
+    <!-- Filtros de clase -->
+    <div class="sigma-card-panel p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-3">Filtros de la sesión</h2>
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <label class="form-label small fw-semibold" for="asisPeriodo">Periodo</label>
+          <select class="form-select" id="asisPeriodo" name="periodo">
+            <option value="2026-I">2026-I</option>
+            <option value="2025-II">2025-II</option>
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label small fw-semibold" for="asisMateria">Materia</label>
+          <select class="form-select" id="asisMateria" name="materia_id">
+            <option value="">Selecciona…</option>
+            <option value="1">Cálculo II</option>
+            <option value="2">Física General</option>
+            <option value="3">Programación I</option>
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label small fw-semibold" for="asisSeccion">Sección</label>
+          <select class="form-select" id="asisSeccion" name="seccion">
+            <option value="">Selecciona…</option>
+            <option value="01">01</option>
+            <option value="02">02</option>
+            <option value="03">03</option>
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label class="form-label small fw-semibold" for="asisFecha">Fecha</label>
+          <input type="date" class="form-control" id="asisFecha" name="fecha" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de estudiantes -->
+    <div class="sigma-card-panel p-3 p-md-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" class="form-control border-start-0" id="asisSearch" placeholder="Buscar estudiante por nombre o cédula…" autocomplete="off" />
+          </div>
+        </div>
+        <div class="col-8 col-md-4 col-lg-3">
+          <select class="form-select" id="asisEstadoFilter" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            <option value="presente">Presentes</option>
+            <option value="ausente">Ausentes</option>
+            <option value="justificado">Justificados</option>
+          </select>
+        </div>
+        <div class="col-4 col-md-2 col-lg-4 text-end">
+          <span class="small text-muted fw-semibold" id="asisCountLabel">0 estudiantes</span>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle sigma-table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Estudiante</th>
+              <th scope="col">Cédula</th>
+              <th scope="col" class="text-end">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="asisTableBody">
+            <tr>
+              <td colspan="3" class="sigma-empty-state">
+                <i class="bi bi-calendar2-check d-block mb-2"></i>
+                Selecciona materia, sección y fecha para cargar la lista de estudiantes.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Observación y guardado -->
+    <div class="sigma-card-panel p-3 p-md-4">
+      <label for="asisObservacion" class="form-label small fw-semibold">Observación de la clase</label>
+      <textarea class="form-control mb-3" id="asisObservacion" name="observacion" rows="2" placeholder="Notas u observaciones opcionales…"></textarea>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarAsistencia">
+          <i class="bi bi-save me-1"></i>Guardar asistencia
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

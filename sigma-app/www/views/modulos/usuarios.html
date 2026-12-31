@@ -1,0 +1,197 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Gestión de Usuarios</h1>
+        <p class="text-muted small mb-0">Administra las cuentas del Sistema Universitario, roles y estatus.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnLimpiarFiltrosUsuarios">
+          <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+        </button>
+        <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevoUsuario">
+          <i class="bi bi-person-plus me-1"></i>Nuevo usuario
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta de estado / API -->
+  <div id="usuariosAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></span>
+        <div>
+          <div class="text-muted small">Total</div>
+          <div class="h5 fw-bold mb-0" id="statUsuariosTotal">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-person-check-fill"></i></span>
+        <div>
+          <div class="text-muted small">Activos</div>
+          <div class="h5 fw-bold mb-0" id="statUsuariosActivos">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-danger-subtle text-danger"><i class="bi bi-person-slash"></i></span>
+        <div>
+          <div class="text-muted small">Inactivos</div>
+          <div class="h5 fw-bold mb-0" id="statUsuariosInactivos">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-shield-check"></i></span>
+        <div>
+          <div class="text-muted small">Roles</div>
+          <div class="h5 fw-bold mb-0" id="statUsuariosRoles">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros y tabla -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="search" class="form-control border-start-0" id="usuariosSearch" placeholder="Buscar por cédula, nombre o correo…" autocomplete="off" />
+        </div>
+      </div>
+      <div class="col-6 col-md-3 col-lg-3">
+        <select class="form-select" id="usuariosRolFilter" aria-label="Filtrar por rol">
+          <option value="">Todos los roles</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <select class="form-select" id="usuariosEstatusFilter" aria-label="Filtrar por estatus">
+          <option value="">Todos los estatus</option>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+      <div class="col-12 col-lg-2 d-flex align-items-center justify-content-lg-end">
+        <span class="small text-muted fw-semibold" id="usuariosCountLabel">0 registros</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle sigma-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Usuario</th>
+            <th scope="col">Cédula</th>
+            <th scope="col">Correo</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estatus</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="usuariosTableBody">
+          <tr>
+            <td colspan="6" class="sigma-empty-state">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+              Cargando usuarios…
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear / Editar Usuario -->
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="modalUsuarioTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formUsuario" novalidate>
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <h2 class="modal-title h5 fw-bold" id="modalUsuarioTitle">Nuevo usuario</h2>
+            <p class="text-muted small mb-0" id="modalUsuarioSubtitle">Completa los datos para registrar la cuenta.</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <input type="hidden" id="usuarioId" name="id" />
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label for="usuarioCedula" class="form-label small fw-semibold">Cédula</label>
+              <input type="text" class="form-control" id="usuarioCedula" name="cedula" placeholder="Ej. 25123456" required />
+            </div>
+            <div class="col-12 col-md-4">
+              <label for="usuarioNombres" class="form-label small fw-semibold">Nombres</label>
+              <input type="text" class="form-control" id="usuarioNombres" name="nombres" placeholder="Nombre(s)" required />
+            </div>
+            <div class="col-12 col-md-4">
+              <label for="usuarioApellidos" class="form-label small fw-semibold">Apellidos</label>
+              <input type="text" class="form-control" id="usuarioApellidos" name="apellidos" placeholder="Apellido(s)" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="usuarioCorreo" class="form-label small fw-semibold">Correo institucional</label>
+              <input type="email" class="form-control" id="usuarioCorreo" name="correo" placeholder="usuario@sigma.edu.ve" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="usuarioClave" class="form-label small fw-semibold">Contraseña</label>
+              <input type="password" class="form-control" id="usuarioClave" name="clave" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+              <div class="form-text" id="usuarioClaveHelp">Requerida al crear la cuenta.</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="usuarioRol" class="form-label small fw-semibold">Rol</label>
+              <select class="form-select" id="usuarioRol" name="rol" required>
+                <option value="">Seleccionar rol…</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="usuarioEstatus" class="form-label small fw-semibold">Estatus</label>
+              <select class="form-select" id="usuarioEstatus" name="estatus">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarUsuario">
+            <i class="bi bi-check2 me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmar Eliminación -->
+<div class="modal fade" id="modalEliminarUsuario" tabindex="-1" aria-labelledby="modalEliminarUsuarioTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h2 class="modal-title h5 fw-bold text-danger" id="modalEliminarUsuarioTitle">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Eliminar usuario
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0" id="textoEliminarUsuario">¿Seguro que deseas eliminar este usuario? Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger rounded-pill px-4" id="btnConfirmarEliminarUsuario">
+          <i class="bi bi-trash3 me-1"></i>Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

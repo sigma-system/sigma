@@ -22,6 +22,11 @@ class Materia extends Model
         'estatus',
     ];
 
+    public function scopeActivos($query)
+    {
+        return $query->where('estatus', true);
+    }
+
     public function tipo_materium()
     {
         return $this->belongsTo(TipoMaterium::class, 'id_tipo_materia');

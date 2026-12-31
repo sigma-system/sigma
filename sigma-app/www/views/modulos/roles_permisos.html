@@ -1,0 +1,202 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Roles y Permisos</h1>
+        <p class="text-muted small mb-0">Configura los roles del sistema y la matriz de acciones por módulo.</p>
+      </div>
+      <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevoRol">
+        <i class="bi bi-plus-circle me-1"></i>Nuevo rol
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerta de estado / API -->
+  <div id="rolesAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-shield-lock-fill"></i></span>
+        <div>
+          <div class="text-muted small">Total roles</div>
+          <div class="h5 fw-bold mb-0" id="statRolesTotal">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></span>
+        <div>
+          <div class="text-muted small">Roles activos</div>
+          <div class="h5 fw-bold mb-0" id="statRolesActivos">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-grid-fill"></i></span>
+        <div>
+          <div class="text-muted small">Módulos</div>
+          <div class="h5 fw-bold mb-0" id="statRolesModulos">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-warning-subtle text-warning"><i class="bi bi-key-fill"></i></span>
+        <div>
+          <div class="text-muted small">Permisos activos</div>
+          <div class="h5 fw-bold mb-0" id="statPermisosActivos">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Roles -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="search" class="form-control border-start-0" id="rolesSearch" placeholder="Buscar rol por nombre o descripción…" autocomplete="off" />
+        </div>
+      </div>
+      <div class="col-8 col-md-3">
+        <select class="form-select" id="rolesEstatusFilter" aria-label="Filtrar roles por estatus">
+          <option value="">Todos los estatus</option>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+      <div class="col-4 col-md-3 d-flex align-items-center justify-content-end">
+        <span class="small text-muted fw-semibold" id="rolesCountLabel">0 roles</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle sigma-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Rol</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Estatus</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="rolesTableBody">
+          <tr>
+            <td colspan="4" class="sigma-empty-state">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+              Cargando roles…
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Matriz de Permisos -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <form id="matrizForm">
+      <div class="sigma-module-toolbar mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-1">Matriz de permisos por rol</h2>
+          <p class="text-muted small mb-0">Activa o desactiva las acciones permitidas y guarda los cambios.</p>
+        </div>
+        <button type="submit" class="btn btn-sm sigma-btn-primary rounded-pill px-4" id="btnGuardarPermisos">
+          <i class="bi bi-save me-1"></i>Guardar permisos
+        </button>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-md-5 col-lg-4">
+          <label for="matrizRolSelect" class="form-label small fw-semibold mb-1">Rol seleccionado</label>
+          <select class="form-select" id="matrizRolSelect"></select>
+        </div>
+        <div class="col-12 col-md-7 col-lg-4">
+          <label for="matrizModuloSearch" class="form-label small fw-semibold mb-1">Filtrar módulo</label>
+          <input type="search" class="form-control" id="matrizModuloSearch" placeholder="Ej. Notas, Usuarios…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle sigma-table mb-0">
+          <thead id="matrizTableHead">
+            <tr>
+              <th scope="col">Módulo</th>
+              <th scope="col" class="text-center">Ver</th>
+              <th scope="col" class="text-center">Crear</th>
+              <th scope="col" class="text-center">Editar</th>
+              <th scope="col" class="text-center">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody id="matrizTableBody"></tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Crear / Editar Rol -->
+<div class="modal fade" id="modalRol" tabindex="-1" aria-labelledby="modalRolTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formRol" novalidate>
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold" id="modalRolTitle">Nuevo rol</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <input type="hidden" id="rolId" name="id" />
+          <div class="mb-3">
+            <label for="rolNombre" class="form-label small fw-semibold">Nombre</label>
+            <input type="text" class="form-control" id="rolNombre" name="nombre" placeholder="Ej. Auditor" required />
+          </div>
+          <div class="mb-3">
+            <label for="rolDescripcion" class="form-label small fw-semibold">Descripción</label>
+            <textarea class="form-control" id="rolDescripcion" name="descripcion" rows="2" placeholder="Describe las responsabilidades de este rol"></textarea>
+          </div>
+          <div>
+            <label for="rolEstatus" class="form-label small fw-semibold">Estatus</label>
+            <select class="form-select" id="rolEstatus" name="estatus">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarRol">
+            <i class="bi bi-check2 me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Eliminar Rol -->
+<div class="modal fade" id="modalEliminarRol" tabindex="-1" aria-labelledby="modalEliminarRolTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h2 class="modal-title h5 fw-bold text-danger" id="modalEliminarRolTitle">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Eliminar rol
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0" id="textoEliminarRol">Se eliminará el rol y sus permisos asignados. Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger rounded-pill px-4" id="btnConfirmarEliminarRol">
+          <i class="bi bi-trash3 me-1"></i>Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

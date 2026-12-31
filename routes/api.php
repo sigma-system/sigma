@@ -1,15 +1,19 @@
 <?php
 
+use App\Http\Controllers\Api\AsistenciaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CarreraController;
 use App\Http\Controllers\Api\HorarioController;
 use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\MateriaController;
+use App\Http\Controllers\Api\NotasController;
 use App\Http\Controllers\Api\OfertaAcademicaController;
 use App\Http\Controllers\Api\PensumController;
 use App\Http\Controllers\Api\PrelacionController;
+use App\Http\Controllers\Api\RolesController;
 use App\Http\Controllers\Api\SemestreController;
 use App\Http\Controllers\Api\TipoMateriaController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +40,31 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Seguridad: Usuarios y Roles/Permisos
+    Route::get('/usuarios', [UsuarioController::class, 'index']);
+    Route::get('/usuarios/{id}', [UsuarioController::class, 'show'])->whereNumber('id');
+    Route::post('/usuarios', [UsuarioController::class, 'store']);
+    Route::put('/usuarios/{id}', [UsuarioController::class, 'update'])->whereNumber('id');
+    Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->whereNumber('id');
+
+    Route::get('/roles/options', [RolesController::class, 'options']);
+    Route::get('/roles', [RolesController::class, 'index']);
+    Route::post('/roles', [RolesController::class, 'store']);
+    Route::put('/roles/{id}', [RolesController::class, 'update'])->whereNumber('id');
+    Route::delete('/roles/{id}', [RolesController::class, 'destroy'])->whereNumber('id');
+    Route::put('/roles/{id}/permisos', [RolesController::class, 'syncPermisos'])->whereNumber('id');
+
+    // Académico: Catálogo de filtros, Asistencias, Notas y Reportes
+    Route::get('/academico/filtros', [AsistenciaController::class, 'filtros']);
+
+    Route::get('/asistencias', [AsistenciaController::class, 'index']);
+    Route::post('/asistencias', [AsistenciaController::class, 'store']);
+    Route::get('/reportes/asistencia', [AsistenciaController::class, 'reporte']);
+
+    Route::get('/notas', [NotasController::class, 'index']);
+    Route::post('/notas', [NotasController::class, 'store']);
+    Route::get('/notas/boletin', [NotasController::class, 'boletin']);
 
     Route::get('/carreras/inhabilitadas', [CarreraController::class, 'inhabilitadas']);
     Route::get('/carreras/{idCarrera}/resumen', [CarreraController::class, 'resumenAcademico'])->whereNumber('idCarrera');
