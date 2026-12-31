@@ -10,6 +10,10 @@ class PensumResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'id' => (int) $this->id,
+            'id_carrera' => (int) $this->id_carrera,
+            'id_semestre' => (int) $this->id_semestre,
+            'id_materia' => (int) $this->id_materia,
             'carrera' => $this->whenLoaded('carrera', fn () => [
                 'codigo' => $this->carrera?->codigo,
                 'nombre' => $this->carrera?->nombre,

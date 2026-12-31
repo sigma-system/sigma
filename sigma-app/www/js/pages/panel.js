@@ -61,6 +61,30 @@ const RUTAS_MODULOS = {
     moduloKey: "Períodos",
     init: () => window.initModuloPeriodos,
   },
+  "materias y pensum": {
+    icono: "bi-diagram-3",
+    url: "../modulos/materias_pensum.html",
+    moduloKey: "Materias y Pensum",
+    init: () => window.initModuloMateriasPensum,
+  },
+  "materias y pénsum": {
+    icono: "bi-diagram-3",
+    url: "../modulos/materias_pensum.html",
+    moduloKey: "Materias y Pensum",
+    init: () => window.initModuloMateriasPensum,
+  },
+  "materias": {
+    icono: "bi-diagram-3",
+    url: "../modulos/materias_pensum.html",
+    moduloKey: "Materias y Pensum",
+    init: () => window.initModuloMateriasPensum,
+  },
+  inscripciones: {
+    icono: "bi-journal-plus",
+    url: "../modulos/inscripciones.html",
+    moduloKey: "Inscripciones",
+    init: () => window.initModuloInscripciones,
+  },
 };
 
 const user = obtenerUsuario();

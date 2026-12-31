@@ -1,0 +1,184 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Inscripciones y Horarios</h1>
+        <p class="text-muted small mb-0">Consulta la oferta académica disponible, gestiona la planilla y revisa el horario semanal.</p>
+      </div>
+      <ul class="nav nav-pills gap-1" id="insTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneInsOferta" type="button" role="tab">
+            <i class="bi bi-plus-square me-1"></i>Oferta
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneInsPlanilla" type="button" role="tab">
+            <i class="bi bi-file-earmark-text me-1"></i>Planilla
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneInsHorario" type="button" role="tab">
+            <i class="bi bi-calendar-week me-1"></i>Horario
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Alerta -->
+  <div id="insAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-event-fill"></i></span>
+        <div>
+          <div class="text-muted small">Período</div>
+          <div class="h6 fw-bold mb-0 text-truncate" id="statInsPeriodo">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-easel-fill"></i></span>
+        <div>
+          <div class="text-muted small">Ofertadas</div>
+          <div class="h5 fw-bold mb-0" id="statInsOfertadas">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-journal-check"></i></span>
+        <div>
+          <div class="text-muted small">Inscritas</div>
+          <div class="h5 fw-bold mb-0" id="statInsInscritas">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-warning-subtle text-warning"><i class="bi bi-award-fill"></i></span>
+        <div>
+          <div class="text-muted small">UC inscritas</div>
+          <div class="h5 fw-bold mb-0" id="statInsUC">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selector de contexto -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-lg-2">
+        <label for="insPeriodo" class="form-label small fw-semibold mb-1">Período</label>
+        <select class="form-select" id="insPeriodo"></select>
+      </div>
+      <div class="col-6 col-lg-3">
+        <label for="insCarrera" class="form-label small fw-semibold mb-1">Carrera</label>
+        <select class="form-select" id="insCarrera"></select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="insSemestre" class="form-label small fw-semibold mb-1">Semestre</label>
+        <select class="form-select" id="insSemestre"></select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="insSeccion" class="form-label small fw-semibold mb-1">Sección</label>
+        <select class="form-select" id="insSeccion"></select>
+      </div>
+      <div class="col-12 col-lg-3" id="insEstudianteWrap">
+        <label for="insEstudiante" class="form-label small fw-semibold mb-1">Estudiante</label>
+        <select class="form-select" id="insEstudiante"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content">
+    <!-- OFERTA DISPONIBLE -->
+    <div class="tab-pane fade show active" id="paneInsOferta" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <div class="row g-2 mb-3 align-items-center">
+          <div class="col-12 col-md-6">
+            <input type="search" class="form-control" id="insOfertaSearch" placeholder="Buscar materia, sección o profesor…" autocomplete="off" />
+          </div>
+          <div class="col-12 col-md-6 text-md-end">
+            <span class="small text-muted me-2" id="insSeleccionadasLabel">0 seleccionadas</span>
+            <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-4" id="btnInscribirSeleccion" disabled>
+              <i class="bi bi-check2-circle me-1"></i>Inscribir seleccionadas
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col" class="text-center" style="width:42px;">Sel.</th>
+                <th scope="col">Materia</th>
+                <th scope="col" class="text-center">Sección</th>
+                <th scope="col" class="text-center">UC</th>
+                <th scope="col">Profesor</th>
+                <th scope="col">Horario</th>
+              </tr>
+            </thead>
+            <tbody id="insOfertaBody">
+              <tr><td colspan="6" class="sigma-empty-state">Selecciona período y carrera para ver la oferta disponible.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANILLA -->
+    <div class="tab-pane fade" id="paneInsPlanilla" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <div class="sigma-module-toolbar mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Planilla de inscripción</h2>
+            <p class="text-muted small mb-0" id="insPlanillaMeta">Sin planilla cargada para el período seleccionado.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Materia</th>
+                <th scope="col" class="text-center">Sección</th>
+                <th scope="col" class="text-center">UC</th>
+                <th scope="col">Profesor</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="insPlanillaBody">
+              <tr><td colspan="5" class="sigma-empty-state">No hay materias inscritas para este período.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HORARIO -->
+    <div class="tab-pane fade" id="paneInsHorario" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <h2 class="h6 fw-bold mb-3">Horario semanal del estudiante</h2>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Día</th>
+                <th scope="col">Bloque</th>
+                <th scope="col">Materia</th>
+                <th scope="col" class="text-center">Sección</th>
+                <th scope="col">Profesor</th>
+              </tr>
+            </thead>
+            <tbody id="insHorarioBody">
+              <tr><td colspan="5" class="sigma-empty-state">Sin bloques horarios asignados para este período.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

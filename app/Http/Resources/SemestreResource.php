@@ -10,6 +10,7 @@ class SemestreResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'id' => (int) $this->id,
             'nombre' => $this->nombre,
             'estatus' => (bool) $this->estatus,
         ];

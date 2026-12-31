@@ -15,6 +15,10 @@ class PrelacionResource extends JsonResource
         $preladaNombre = $this->materiaPrelada?->nombre;
 
         return [
+            'id' => (int) $this->id,
+            'id_carrera' => (int) $this->id_carrera,
+            'id_materia_preladora' => (int) $this->id_materia_preladora,
+            'id_materia_prelada' => (int) $this->id_materia_prelada,
             'carrera' => $this->whenLoaded('carrera', fn () => [
                 'codigo' => $this->carrera?->codigo,
                 'nombre' => $this->carrera?->nombre,

@@ -17,6 +17,11 @@ class Semestre extends Model
         'estatus',
     ];
 
+    public function scopeActivos($query)
+    {
+        return $query->where('estatus', true);
+    }
+
     public function inscripciones()
     {
         return $this->hasMany(Inscripcione::class, 'id_semestre');

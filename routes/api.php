@@ -105,6 +105,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/inscripciones/periodo-activo', [OfertaAcademicaController::class, 'periodoActivo']);
     Route::get('/inscripciones/oferta', [OfertaAcademicaController::class, 'oferta']);
+    Route::get('/oferta-secciones/catalogos', [OfertaAcademicaController::class, 'catalogos']);
+    Route::get('/oferta-secciones', [OfertaAcademicaController::class, 'listarOfertaSecciones']);
+    Route::post('/oferta-secciones', [OfertaAcademicaController::class, 'guardarOfertaSeccion']);
+    Route::delete('/oferta-secciones/{id}', [OfertaAcademicaController::class, 'desactivarOfertaSeccion'])->whereNumber('id');
     Route::get('/inscripciones/planilla/{usuario}', [InscripcionController::class, 'planilla'])->whereNumber('usuario');
     Route::get('/inscripciones/seccion/{id}/nomina', [InscripcionController::class, 'nomina'])->whereNumber('id');
 

@@ -1,0 +1,426 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Materias y Pensum</h1>
+        <p class="text-muted small mb-0">Gestiona carreras, materias, estructura curricular, prelaciones y oferta de secciones.</p>
+      </div>
+      <ul class="nav nav-pills gap-1" id="mpTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneMpCarreras" type="button" role="tab">
+            <i class="bi bi-mortarboard me-1"></i>Carreras
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneMpMaterias" type="button" role="tab">
+            <i class="bi bi-book me-1"></i>Materias
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneMpPensum" type="button" role="tab">
+            <i class="bi bi-diagram-3 me-1"></i>Pensum
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneMpOferta" type="button" role="tab">
+            <i class="bi bi-easel me-1"></i>Secciones / Oferta
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Alerta -->
+  <div id="mpAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-mortarboard-fill"></i></span>
+        <div>
+          <div class="text-muted small">Carreras</div>
+          <div class="h5 fw-bold mb-0" id="statMpCarreras">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-book-half"></i></span>
+        <div>
+          <div class="text-muted small">Materias</div>
+          <div class="h5 fw-bold mb-0" id="statMpMaterias">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-diagram-3-fill"></i></span>
+        <div>
+          <div class="text-muted small">En Pensum</div>
+          <div class="h5 fw-bold mb-0" id="statMpPensum">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-warning-subtle text-warning"><i class="bi bi-easel-fill"></i></span>
+        <div>
+          <div class="text-muted small">Ofertas activas</div>
+          <div class="h5 fw-bold mb-0" id="statMpOfertas">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido de pestañas -->
+  <div class="tab-content">
+    <!-- CARRERAS -->
+    <div class="tab-pane fade show active" id="paneMpCarreras" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <div class="row g-2 mb-3 align-items-center">
+          <div class="col-12 col-md-7">
+            <input type="search" class="form-control" id="mpCarrerasSearch" placeholder="Buscar carrera por código o nombre…" autocomplete="off" />
+          </div>
+          <div class="col-12 col-md-5 text-md-end">
+            <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevaCarrera">
+              <i class="bi bi-plus-circle me-1"></i>Nueva carrera
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Estatus</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="mpCarrerasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERIAS -->
+    <div class="tab-pane fade" id="paneMpMaterias" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <div class="row g-2 mb-3 align-items-center">
+          <div class="col-12 col-md-5">
+            <input type="search" class="form-control" id="mpMateriasSearch" placeholder="Buscar materia por código o nombre…" autocomplete="off" />
+          </div>
+          <div class="col-7 col-md-4">
+            <select class="form-select" id="mpMateriasTipoFilter">
+              <option value="">Todos los tipos</option>
+            </select>
+          </div>
+          <div class="col-5 col-md-3 text-end">
+            <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevaMateria">
+              <i class="bi bi-plus-circle me-1"></i>Nueva materia
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nombre</th>
+                <th scope="col" class="text-center">UC</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="mpMateriasBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENSUM Y PRELACIONES -->
+    <div class="tab-pane fade" id="paneMpPensum" role="tabpanel">
+      <div class="d-flex flex-column gap-3">
+        <div class="sigma-card-panel p-3 p-md-4">
+          <div class="row g-2 mb-3 align-items-end">
+            <div class="col-12 col-md-4">
+              <label for="mpPensumCarreraFilter" class="form-label small fw-semibold mb-1">Carrera</label>
+              <select class="form-select" id="mpPensumCarreraFilter">
+                <option value="">Todas las carreras</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label for="mpPensumSemestreFilter" class="form-label small fw-semibold mb-1">Semestre</label>
+              <select class="form-select" id="mpPensumSemestreFilter">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-5 text-end">
+              <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnAgregarPensum">
+                <i class="bi bi-plus-circle me-1"></i>Agregar al pensum
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle sigma-table mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Carrera</th>
+                  <th scope="col">Semestre</th>
+                  <th scope="col">Materia</th>
+                  <th scope="col" class="text-center">UC</th>
+                  <th scope="col" class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="mpPensumBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sigma-card-panel p-3 p-md-4">
+          <div class="sigma-module-toolbar mb-3">
+            <h2 class="h6 fw-bold mb-0">Prelaciones curriculares</h2>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnNuevaPrelacion">
+              <i class="bi bi-link-45deg me-1"></i>Nueva prelación
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle sigma-table mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Carrera</th>
+                  <th scope="col">Preladora (requisito)</th>
+                  <th scope="col">Prelada</th>
+                  <th scope="col" class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="mpPrelacionesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIONES / OFERTA -->
+    <div class="tab-pane fade" id="paneMpOferta" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <div class="row g-2 mb-3 align-items-end">
+          <div class="col-6 col-md-3">
+            <label for="mpOfertaPeriodoFilter" class="form-label small fw-semibold mb-1">Período</label>
+            <select class="form-select" id="mpOfertaPeriodoFilter">
+              <option value="">Todos los períodos</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="mpOfertaCarreraFilter" class="form-label small fw-semibold mb-1">Carrera</label>
+            <select class="form-select" id="mpOfertaCarreraFilter">
+              <option value="">Todas las carreras</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <input type="search" class="form-control" id="mpOfertaSearch" placeholder="Buscar materia o profesor…" autocomplete="off" />
+          </div>
+          <div class="col-12 col-md-3 text-md-end">
+            <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevaOferta">
+              <i class="bi bi-plus-circle me-1"></i>Ofertar sección
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Período</th>
+                <th scope="col">Carrera</th>
+                <th scope="col">Materia</th>
+                <th scope="col" class="text-center">Sección</th>
+                <th scope="col">Profesor</th>
+                <th scope="col">Estatus</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="mpOfertaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Carrera -->
+<div class="modal fade" id="modalMpCarrera" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formMpCarrera">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold" id="modalMpCarreraTitle">Nueva carrera</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <input type="hidden" id="mpCarreraId" />
+          <div class="mb-3">
+            <label for="mpCarreraCodigo" class="form-label small fw-semibold">Código (mayúsculas, números y guiones)</label>
+            <input type="text" class="form-control text-uppercase" id="mpCarreraCodigo" maxlength="30" placeholder="Ej. ING-INF" required />
+          </div>
+          <div>
+            <label for="mpCarreraNombre" class="form-label small fw-semibold">Nombre de la carrera</label>
+            <input type="text" class="form-control" id="mpCarreraNombre" placeholder="Ej. Ingeniería en Informática" required />
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarCarrera">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Materia -->
+<div class="modal fade" id="modalMpMateria" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formMpMateria">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold" id="modalMpMateriaTitle">Nueva materia</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <input type="hidden" id="mpMateriaId" />
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="mpMateriaCodigo" class="form-label small fw-semibold">Código</label>
+              <input type="text" class="form-control text-uppercase" id="mpMateriaCodigo" maxlength="30" placeholder="Ej. MAT-101" required />
+            </div>
+            <div class="col-6">
+              <label for="mpMateriaUC" class="form-label small fw-semibold">Unidades de crédito</label>
+              <input type="number" class="form-control" id="mpMateriaUC" min="1" max="20" value="3" required />
+            </div>
+            <div class="col-12">
+              <label for="mpMateriaNombre" class="form-label small fw-semibold">Nombre</label>
+              <input type="text" class="form-control" id="mpMateriaNombre" placeholder="Ej. Matemática I" required />
+            </div>
+            <div class="col-12">
+              <label for="mpMateriaTipo" class="form-label small fw-semibold">Tipo de materia</label>
+              <select class="form-select" id="mpMateriaTipo" required></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarMateria">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pensum -->
+<div class="modal fade" id="modalMpPensum" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formMpPensum">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold">Agregar materia al pensum</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <div class="mb-3">
+            <label for="mpPenCarrera" class="form-label small fw-semibold">Carrera</label>
+            <select class="form-select" id="mpPenCarrera" required></select>
+          </div>
+          <div class="mb-3">
+            <label for="mpPenSemestre" class="form-label small fw-semibold">Semestre</label>
+            <select class="form-select" id="mpPenSemestre" required></select>
+          </div>
+          <div>
+            <label for="mpPenMateria" class="form-label small fw-semibold">Materia</label>
+            <select class="form-select" id="mpPenMateria" required></select>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarPensum">Asignar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Prelación -->
+<div class="modal fade" id="modalMpPrelacion" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formMpPrelacion">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold">Nueva prelación</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <div class="mb-3">
+            <label for="mpPreCarrera" class="form-label small fw-semibold">Carrera</label>
+            <select class="form-select" id="mpPreCarrera" required></select>
+          </div>
+          <div class="mb-3">
+            <label for="mpPrePreladora" class="form-label small fw-semibold">Materia preladora (requisito)</label>
+            <select class="form-select" id="mpPrePreladora" required></select>
+          </div>
+          <div>
+            <label for="mpPrePrelada" class="form-label small fw-semibold">Materia prelada</label>
+            <select class="form-select" id="mpPrePrelada" required></select>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarPrelacion">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Oferta / Sección -->
+<div class="modal fade" id="modalMpOferta" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formMpOferta">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold">Ofertar sección</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="mpOfPeriodo" class="form-label small fw-semibold">Período</label>
+              <select class="form-select" id="mpOfPeriodo" required></select>
+            </div>
+            <div class="col-6">
+              <label for="mpOfSeccion" class="form-label small fw-semibold">Sección</label>
+              <select class="form-select" id="mpOfSeccion" required></select>
+            </div>
+            <div class="col-12">
+              <label for="mpOfCarrera" class="form-label small fw-semibold">Carrera</label>
+              <select class="form-select" id="mpOfCarrera" required></select>
+            </div>
+            <div class="col-12">
+              <label for="mpOfMateria" class="form-label small fw-semibold">Materia</label>
+              <select class="form-select" id="mpOfMateria" required></select>
+            </div>
+            <div class="col-12">
+              <label for="mpOfProfesor" class="form-label small fw-semibold">Profesor asignado</label>
+              <select class="form-select" id="mpOfProfesor" required></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarOferta">Ofertar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

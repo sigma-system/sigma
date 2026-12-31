@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             RolSeeder::class,
 
             AdminUserSeeder::class,
+            RolPermisosSeeder::class,
             PensumSeeder::class,
             BloqueHorarioSeeder::class,
             EstadoAsistenciaSeeder::class,

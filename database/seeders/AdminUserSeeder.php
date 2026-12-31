@@ -78,6 +78,8 @@ class AdminUserSeeder extends Seeder
             ['nombre' => 'Notas',               'descripcion' => 'Registro y consulta de calificaciones'],
             ['nombre' => 'Reportes Asistencia', 'descripcion' => 'Reportes y estadísticas de asistencia'],
             ['nombre' => 'Períodos',            'descripcion' => 'Gestión de períodos académicos'],
+            ['nombre' => 'Materias y Pensum',   'descripcion' => 'Gestión de carreras, materias, pensum, prelaciones y oferta de secciones'],
+            ['nombre' => 'Inscripciones',       'descripcion' => 'Inscripción de materias, planilla y horarios'],
         ];
 
         $moduloIds = [];
