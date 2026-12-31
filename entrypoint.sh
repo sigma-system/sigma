@@ -23,8 +23,8 @@ php artisan migrate --force --no-interaction || echo "Aviso: No se pudieron ejec
 
 
 # Ejecutar seeders (PensumSeeder y datos iniciales)
- #echo "Ejecutando seeders de Laravel..."
-# php artisan db:seed --force --no-interaction || echo "Aviso: No se pudieron ejecutar los seeders en este momento."
+echo "Ejecutando seeders de Laravel..."
+php artisan db:seed --force --no-interaction || echo "Aviso: No se pudieron ejecutar los seeders en este momento."
 
 # Optimizar caché para producción
 php artisan config:cache || true
