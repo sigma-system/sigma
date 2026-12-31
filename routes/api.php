@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\PensumController;
 use App\Http\Controllers\Api\PeriodoController;
 use App\Http\Controllers\Api\PrelacionController;
 use App\Http\Controllers\Api\RolesController;
+use App\Http\Controllers\Api\SeccionController;
 use App\Http\Controllers\Api\SemestreController;
 use App\Http\Controllers\Api\TipoMateriaController;
 use App\Http\Controllers\Api\UsuarioController;
@@ -103,9 +104,16 @@ Route::middleware('auth:sanctum')->group(function () {
         'prelaciones' => 'prelacion',
     ]);
 
+    Route::get('/secciones', [SeccionController::class, 'index']);
+    Route::post('/secciones', [SeccionController::class, 'store']);
+    Route::put('/secciones/{id}', [SeccionController::class, 'update'])->whereNumber('id');
+    Route::delete('/secciones/{id}', [SeccionController::class, 'destroy'])->whereNumber('id');
+
     Route::get('/inscripciones/periodo-activo', [OfertaAcademicaController::class, 'periodoActivo']);
     Route::get('/inscripciones/oferta', [OfertaAcademicaController::class, 'oferta']);
     Route::get('/oferta-secciones/catalogos', [OfertaAcademicaController::class, 'catalogos']);
+    Route::get('/oferta-secciones/materias-elegibles', [OfertaAcademicaController::class, 'materiasElegibles']);
+    Route::post('/oferta-secciones/asignar-lote', [OfertaAcademicaController::class, 'asignarLote']);
     Route::get('/oferta-secciones', [OfertaAcademicaController::class, 'listarOfertaSecciones']);
     Route::post('/oferta-secciones', [OfertaAcademicaController::class, 'guardarOfertaSeccion']);
     Route::delete('/oferta-secciones/{id}', [OfertaAcademicaController::class, 'desactivarOfertaSeccion'])->whereNumber('id');

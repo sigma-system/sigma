@@ -14,8 +14,9 @@ window.initModuloMateriasPensum = async function (container, ctx) {
   const modalPensum = new bootstrap.Modal(container.querySelector("#modalMpPensum"));
   const modalPrelacion = new bootstrap.Modal(container.querySelector("#modalMpPrelacion"));
   const modalOferta = new bootstrap.Modal(container.querySelector("#modalMpOferta"));
+  const modalSecciones = new bootstrap.Modal(container.querySelector("#modalMpSecciones"));
 
-  const modals = [modalCarrera, modalMateria, modalPensum, modalPrelacion, modalOferta];
+  const modals = [modalCarrera, modalMateria, modalPensum, modalPrelacion, modalOferta, modalSecciones];
 
   let carreras = [];
   let materias = [];
@@ -24,6 +25,8 @@ window.initModuloMateriasPensum = async function (container, ctx) {
   let pensums = [];
   let prelaciones = [];
   let ofertas = [];
+  let seccionesAdmin = [];
+  let elegiblesCache = [];
   let catalogos = { periodos: [], secciones: [], profesores: [] };
 
   function showAlert(type, msg, showRetry = false) {
@@ -45,7 +48,7 @@ window.initModuloMateriasPensum = async function (container, ctx) {
   }
 
   if (!canCreate) {
-    ["#btnNuevaCarrera", "#btnNuevaMateria", "#btnAgregarPensum", "#btnNuevaPrelacion", "#btnNuevaOferta"].forEach((id) => {
+    ["#btnNuevaCarrera", "#btnNuevaMateria", "#btnAgregarPensum", "#btnNuevaPrelacion", "#btnNuevaOferta", "#formMpSeccion"].forEach((id) => {
       container.querySelector(id)?.classList.add("d-none");
     });
   }
@@ -84,15 +87,23 @@ window.initModuloMateriasPensum = async function (container, ctx) {
     });
 
     const optsSem = semestres.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nombre)}</option>`).join("");
-    const semFilter = container.querySelector("#mpPensumSemestreFilter");
-    if (semFilter) semFilter.innerHTML = `<option value="">Todos</option>${optsSem}`;
-    const semModal = container.querySelector("#mpPenSemestre");
-    if (semModal) semModal.innerHTML = `<option value="">Seleccionar…</option>${optsSem}`;
+    ["#mpPensumSemestreFilter", "#mpOfertaSemestreFilter"].forEach((sel) => {
+      const el = container.querySelector(sel);
+      if (el) {
+        const prev = el.value;
+        el.innerHTML = `<option value="">Todos</option>${optsSem}`;
+        el.value = prev;
+      }
+    });
+    ["#mpPenSemestre", "#mpOfSemestre"].forEach((sel) => {
+      const el = container.querySelector(sel);
+      if (el) el.innerHTML = `<option value="">Seleccionar…</option>${optsSem}`;
+    });
 
     const optsMat = materias
       .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(`${m.codigo} · ${m.nombre}`)}</option>`)
       .join("");
-    ["#mpPenMateria", "#mpPrePreladora", "#mpPrePrelada", "#mpOfMateria"].forEach((sel) => {
+    ["#mpPenMateria", "#mpPrePreladora", "#mpPrePrelada"].forEach((sel) => {
       const el = container.querySelector(sel);
       if (el) el.innerHTML = `<option value="">Seleccionar…</option>${optsMat}`;
     });
@@ -101,7 +112,11 @@ window.initModuloMateriasPensum = async function (container, ctx) {
       .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>`)
       .join("");
     const perFilter = container.querySelector("#mpOfertaPeriodoFilter");
-    if (perFilter) perFilter.innerHTML = `<option value="">Todos los períodos</option>${optsPer}`;
+    if (perFilter) {
+      const prev = perFilter.value;
+      perFilter.innerHTML = `<option value="">Todos los períodos</option>${optsPer}`;
+      perFilter.value = prev;
+    }
     const perModal = container.querySelector("#mpOfPeriodo");
     if (perModal) perModal.innerHTML = `<option value="">Seleccionar…</option>${optsPer}`;
 
@@ -112,10 +127,10 @@ window.initModuloMateriasPensum = async function (container, ctx) {
         (catalogos.secciones || []).map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nombre)}</option>`).join("");
     }
 
-    const profModal = container.querySelector("#mpOfProfesor");
-    if (profModal) {
-      profModal.innerHTML =
-        `<option value="">Seleccionar…</option>` +
+    const profGeneral = container.querySelector("#mpOfProfesorGeneral");
+    if (profGeneral) {
+      profGeneral.innerHTML =
+        `<option value="">Seleccionar profesor…</option>` +
         (catalogos.profesores || [])
           .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nombre} (${p.cedula})`)}</option>`)
           .join("");
@@ -245,22 +260,25 @@ window.initModuloMateriasPensum = async function (container, ctx) {
   function renderOfertas() {
     const idPer = container.querySelector("#mpOfertaPeriodoFilter")?.value || "";
     const idCar = container.querySelector("#mpOfertaCarreraFilter")?.value || "";
+    const idSem = container.querySelector("#mpOfertaSemestreFilter")?.value || "";
     const q = (container.querySelector("#mpOfertaSearch")?.value || "").trim().toLowerCase();
 
     const lista = ofertas.filter((o) => {
       const mP = !idPer || String(o.id_periodo_academico) === String(idPer);
       const mC = !idCar || String(o.id_carrera) === String(idCar);
+      const mS = !idSem || String(o.id_semestre) === String(idSem);
       const mQ =
         !q ||
         String(o.materia || "").toLowerCase().includes(q) ||
         String(o.profesor || "").toLowerCase().includes(q) ||
+        String(o.seccion || "").toLowerCase().includes(q) ||
         String(o.codigo_materia || "").toLowerCase().includes(q);
-      return mP && mC && mQ;
+      return mP && mC && mS && mQ;
     });
 
     const tbody = container.querySelector("#mpOfertaBody");
     if (!lista.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="sigma-empty-state"><i class="bi bi-easel d-block mb-2"></i>No hay secciones ofertadas con esos filtros.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="sigma-empty-state"><i class="bi bi-easel d-block mb-2"></i>No hay secciones ofertadas con esos filtros.</td></tr>`;
       return;
     }
 
@@ -270,6 +288,7 @@ window.initModuloMateriasPensum = async function (container, ctx) {
           <tr>
             <td class="text-nowrap fw-semibold">${escapeHtml(o.periodo)}</td>
             <td>${escapeHtml(o.carrera)}</td>
+            <td><span class="badge text-bg-light border">${escapeHtml(o.semestre || "—")}</span></td>
             <td>${escapeHtml(`${o.codigo_materia ? o.codigo_materia + " · " : ""}${o.materia}`)}</td>
             <td class="text-center"><span class="badge text-bg-light border">${escapeHtml(o.seccion)}</span></td>
             <td>${escapeHtml(o.profesor)}</td>
@@ -283,6 +302,148 @@ window.initModuloMateriasPensum = async function (container, ctx) {
         `
       )
       .join("");
+  }
+
+  function renderSeccionesModal() {
+    const tbody = container.querySelector("#mpSeccionesBody");
+    if (!tbody) return;
+    if (!seccionesAdmin.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="sigma-empty-state">No hay secciones registradas.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = seccionesAdmin
+      .map((s) => {
+        const count = Number(s.ofertasCount || 0);
+        const btns = [];
+        if (canEdit) {
+          btns.push(`<button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-edit-seccion="${escapeHtml(s.id)}" title="Editar"><i class="bi bi-pencil"></i></button>`);
+        }
+        if (canDelete && s.activo) {
+          const bloqueado = count > 0;
+          const title = bloqueado
+            ? `No se puede desactivar: tiene ${count} oferta(s) activa(s) en el período actual`
+            : "Desactivar sección";
+          btns.push(`<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-del-seccion="${escapeHtml(s.id)}" title="${escapeHtml(title)}" ${bloqueado ? "disabled" : ""}><i class="bi bi-slash-circle"></i></button>`);
+        }
+        return `
+          <tr>
+            <td class="fw-semibold">${escapeHtml(s.nombre)}</td>
+            <td class="text-center"><span class="badge rounded-pill ${count > 0 ? "text-bg-primary" : "text-bg-light border text-muted"}">${count}</span></td>
+            <td><span class="badge rounded-pill ${s.activo ? "text-bg-success" : "text-bg-secondary"}">${escapeHtml(s.estatus)}</span></td>
+            <td class="text-end text-nowrap"><div class="d-inline-flex gap-1">${btns.join("") || "—"}</div></td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  async function cargarSeccionesAdmin() {
+    try {
+      const res = await apiRequest("/secciones");
+      seccionesAdmin = Array.isArray(res.secciones) ? res.secciones : [];
+      renderSeccionesModal();
+    } catch (err) {
+      toast(err.message || "Error al cargar secciones.", "danger");
+    }
+  }
+
+  function resetFormSeccion() {
+    const form = container.querySelector("#formMpSeccion");
+    form?.reset();
+    container.querySelector("#mpSeccionId").value = "";
+    container.querySelector("#mpSeccionFormTitle").textContent = "Nueva sección";
+    container.querySelector("#btnCancelarSeccionEdit")?.classList.add("d-none");
+  }
+
+  function actualizarEstadoLote() {
+    const chks = [...container.querySelectorAll("#mpOfElegiblesBody input[data-mat-check]:not(:disabled)")];
+    const marcados = chks.filter((c) => c.checked);
+    const label = container.querySelector("#mpOfSeleccionLabel");
+    const btnGuardar = container.querySelector("#btnGuardarOferta");
+    const btnAplicar = container.querySelector("#btnAplicarProfesorGeneral");
+    const selectAll = container.querySelector("#mpOfSelectAll");
+
+    if (label) label.textContent = `${marcados.length} ${marcados.length === 1 ? "materia seleccionada" : "materias seleccionadas"}`;
+    if (btnGuardar) btnGuardar.disabled = !canCreate || marcados.length === 0;
+    if (btnAplicar) btnAplicar.disabled = marcados.length === 0;
+    if (selectAll) {
+      selectAll.disabled = chks.length === 0;
+      selectAll.checked = chks.length > 0 && marcados.length === chks.length;
+    }
+  }
+
+  async function cargarMateriasElegibles() {
+    const periodo_id = container.querySelector("#mpOfPeriodo")?.value;
+    const carrera_id = container.querySelector("#mpOfCarrera")?.value;
+    const semestre_id = container.querySelector("#mpOfSemestre")?.value;
+    const seccion_id = container.querySelector("#mpOfSeccion")?.value;
+    const tbody = container.querySelector("#mpOfElegiblesBody");
+
+    if (!periodo_id || !carrera_id || !semestre_id || !seccion_id) {
+      elegiblesCache = [];
+      tbody.innerHTML = `<tr><td colspan="5" class="sigma-empty-state">Selecciona período, carrera, semestre y sección para consultar las materias del pensum.</td></tr>`;
+      actualizarEstadoLote();
+      return;
+    }
+
+    tbody.innerHTML = `<tr><td colspan="5" class="sigma-empty-state"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Consultando materias del pensum…</td></tr>`;
+
+    try {
+      const qs = new URLSearchParams({ periodo_id, carrera_id, semestre_id, seccion_id });
+      const res = await apiRequest(`/oferta-secciones/materias-elegibles?${qs.toString()}`);
+      elegiblesCache = Array.isArray(res.datos) ? res.datos : [];
+
+      if (!elegiblesCache.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="sigma-empty-state">No hay materias registradas en el pensum para esa carrera y semestre.</td></tr>`;
+        actualizarEstadoLote();
+        return;
+      }
+
+      const optsProf =
+        `<option value="">Usar profesor por defecto…</option>` +
+        (catalogos.profesores || [])
+          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nombre} (${p.cedula})`)}</option>`)
+          .join("");
+
+      tbody.innerHTML = elegiblesCache
+        .map((m) => {
+          const ya = Boolean(m.yaAsignada);
+          return `
+            <tr class="${ya ? "table-light text-muted" : ""}">
+              <td class="text-center">
+                <input type="checkbox" class="form-check-input" data-mat-check="${escapeHtml(m.id_materia)}" ${ya ? "checked disabled" : ""} />
+              </td>
+              <td>
+                <div class="fw-semibold">${escapeHtml(m.nombre)}</div>
+                <div class="small text-muted">${escapeHtml(m.codigo)}</div>
+              </td>
+              <td class="text-center">${escapeHtml(m.unidades_creditos)}</td>
+              <td>
+                ${
+                  ya
+                    ? `<span class="badge rounded-pill text-bg-success">Ya asignada</span>`
+                    : `<span class="badge rounded-pill text-bg-light border text-muted">Disponible</span>`
+                }
+              </td>
+              <td>
+                ${
+                  ya
+                    ? `<span class="small fw-semibold">${escapeHtml(m.profesor || "—")}</span>`
+                    : `<select class="form-select form-select-sm" data-mat-prof="${escapeHtml(m.id_materia)}">${optsProf}</select>`
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      actualizarEstadoLote();
+    } catch (err) {
+      elegiblesCache = [];
+      tbody.innerHTML = `<tr><td colspan="5" class="sigma-empty-state text-danger">${escapeHtml(err.message)}</td></tr>`;
+      actualizarEstadoLote();
+    }
   }
 
   async function cargarTodo() {
@@ -327,7 +488,72 @@ window.initModuloMateriasPensum = async function (container, ctx) {
   container.querySelector("#mpPensumSemestreFilter")?.addEventListener("change", renderPensum, { signal });
   container.querySelector("#mpOfertaPeriodoFilter")?.addEventListener("change", renderOfertas, { signal });
   container.querySelector("#mpOfertaCarreraFilter")?.addEventListener("change", renderOfertas, { signal });
+  container.querySelector("#mpOfertaSemestreFilter")?.addEventListener("change", renderOfertas, { signal });
   container.querySelector("#mpOfertaSearch")?.addEventListener("input", renderOfertas, { signal });
+
+  // Gestionar secciones modal
+  container.querySelector("#btnGestionarSecciones")?.addEventListener("click", async () => {
+    resetFormSeccion();
+    modalSecciones.show();
+    await cargarSeccionesAdmin();
+  }, { signal });
+
+  container.querySelector("#btnCancelarSeccionEdit")?.addEventListener("click", resetFormSeccion, { signal });
+
+  container.querySelector("#formMpSeccion")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = container.querySelector("#mpSeccionId").value;
+    if (id && !canEdit) return;
+    if (!id && !canCreate) return;
+
+    const payload = {
+      nombre: container.querySelector("#mpSeccionNombre").value.trim(),
+      estatus: container.querySelector("#mpSeccionEstatus").value,
+    };
+
+    try {
+      await apiRequest(id ? `/secciones/${encodeURIComponent(id)}` : "/secciones", {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(payload),
+      });
+      toast(id ? "Sección actualizada." : "Sección creada.", "success");
+      resetFormSeccion();
+      await cargarSeccionesAdmin();
+      await cargarTodo();
+    } catch (err) {
+      toast(err.message || "Error al guardar la sección.", "danger");
+    }
+  }, { signal });
+
+  // Asignación en bloque
+  ["#mpOfPeriodo", "#mpOfCarrera", "#mpOfSemestre", "#mpOfSeccion"].forEach((sel) => {
+    container.querySelector(sel)?.addEventListener("change", cargarMateriasElegibles, { signal });
+  });
+
+  container.querySelector("#mpOfSelectAll")?.addEventListener("change", (e) => {
+    const marcar = e.target.checked;
+    container.querySelectorAll("#mpOfElegiblesBody input[data-mat-check]:not(:disabled)").forEach((chk) => {
+      chk.checked = marcar;
+    });
+    actualizarEstadoLote();
+  }, { signal });
+
+  container.querySelector("#mpOfElegiblesBody")?.addEventListener("change", (e) => {
+    if (e.target.closest("input[data-mat-check]")) actualizarEstadoLote();
+  }, { signal });
+
+  container.querySelector("#btnAplicarProfesorGeneral")?.addEventListener("click", () => {
+    const profId = container.querySelector("#mpOfProfesorGeneral")?.value;
+    if (!profId) {
+      toast("Selecciona primero un profesor por defecto.", "warning");
+      return;
+    }
+    container.querySelectorAll("#mpOfElegiblesBody input[data-mat-check]:checked:not(:disabled)").forEach((chk) => {
+      const sel = container.querySelector(`#mpOfElegiblesBody select[data-mat-prof="${chk.dataset.matCheck}"]`);
+      if (sel) sel.value = profId;
+    });
+    toast("Profesor aplicado a las materias seleccionadas.", "info");
+  }, { signal });
 
   // Botones abrir modales
   container.querySelector("#btnNuevaCarrera")?.addEventListener("click", () => {
@@ -356,6 +582,9 @@ window.initModuloMateriasPensum = async function (container, ctx) {
 
   container.querySelector("#btnNuevaOferta")?.addEventListener("click", () => {
     container.querySelector("#formMpOferta").reset();
+    elegiblesCache = [];
+    container.querySelector("#mpOfElegiblesBody").innerHTML = `<tr><td colspan="5" class="sigma-empty-state">Selecciona período, carrera, semestre y sección para consultar las materias del pensum.</td></tr>`;
+    actualizarEstadoLote();
     modalOferta.show();
   }, { signal });
 
@@ -442,22 +671,50 @@ window.initModuloMateriasPensum = async function (container, ctx) {
 
   container.querySelector("#formMpOferta")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!canCreate) return;
+
+    const marcados = [...container.querySelectorAll("#mpOfElegiblesBody input[data-mat-check]:checked:not(:disabled)")];
+    if (!marcados.length) {
+      toast("Selecciona al menos una materia elegible.", "warning");
+      return;
+    }
+
+    const defaultProf = container.querySelector("#mpOfProfesorGeneral")?.value || null;
+    const asignaciones = marcados.map((chk) => {
+      const idMateria = Number(chk.dataset.matCheck);
+      const selProf = container.querySelector(`#mpOfElegiblesBody select[data-mat-prof="${idMateria}"]`)?.value || null;
+      return {
+        id_materia: idMateria,
+        id_usuario: selProf ? Number(selProf) : (defaultProf ? Number(defaultProf) : null),
+      };
+    });
+
+    if (asignaciones.some((a) => !a.id_usuario)) {
+      toast("Selecciona un profesor por defecto o asigna uno en cada materia marcada.", "warning");
+      return;
+    }
+
+    const btn = container.querySelector("#btnGuardarOferta");
+    btn.disabled = true;
     try {
-      await apiRequest("/oferta-secciones", {
+      const res = await apiRequest("/oferta-secciones/asignar-lote", {
         method: "POST",
         body: JSON.stringify({
           id_periodo_academico: Number(container.querySelector("#mpOfPeriodo").value),
           id_carrera: Number(container.querySelector("#mpOfCarrera").value),
-          id_materia: Number(container.querySelector("#mpOfMateria").value),
+          id_semestre: Number(container.querySelector("#mpOfSemestre").value),
           id_seccion: Number(container.querySelector("#mpOfSeccion").value),
-          id_usuario: Number(container.querySelector("#mpOfProfesor").value),
+          id_usuario: defaultProf ? Number(defaultProf) : null,
+          asignaciones,
         }),
       });
       modalOferta.hide();
-      toast("Sección ofertada correctamente.", "success");
+      toast(res.message || "Materias asignadas correctamente.", "success");
       await cargarTodo();
     } catch (err) {
-      toast(err.message || "No se pudo ofertar la sección.", "danger");
+      toast(err.message || "No se pudo completar la asignación en bloque.", "danger");
+    } finally {
+      actualizarEstadoLote();
     }
   }, { signal });
 
@@ -533,6 +790,31 @@ window.initModuloMateriasPensum = async function (container, ctx) {
         await cargarTodo();
       } catch (err) {
         toast(err.message, "danger");
+      }
+      return;
+    }
+
+    const editSec = e.target.closest("[data-edit-seccion]");
+    if (editSec && canEdit) {
+      const s = seccionesAdmin.find((x) => String(x.id) === editSec.dataset.editSeccion);
+      if (!s) return;
+      container.querySelector("#mpSeccionId").value = s.id;
+      container.querySelector("#mpSeccionNombre").value = s.nombre;
+      container.querySelector("#mpSeccionEstatus").value = s.estatus;
+      container.querySelector("#mpSeccionFormTitle").textContent = `Editando sección: ${s.nombre}`;
+      container.querySelector("#btnCancelarSeccionEdit")?.classList.remove("d-none");
+      return;
+    }
+
+    const delSec = e.target.closest("[data-del-seccion]");
+    if (delSec && canDelete) {
+      try {
+        await apiRequest(`/secciones/${encodeURIComponent(delSec.dataset.delSeccion)}`, { method: "DELETE" });
+        toast("Sección desactivada.", "success");
+        await cargarSeccionesAdmin();
+        await cargarTodo();
+      } catch (err) {
+        toast(err.message || "No se pudo desactivar la sección.", "danger");
       }
       return;
     }

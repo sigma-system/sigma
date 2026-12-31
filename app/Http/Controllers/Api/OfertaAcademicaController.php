@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Academico\StoreOfertaLoteRequest;
 use App\Models\Carrera;
 use App\Models\Materia;
 use App\Models\PeriodoAcademico;
@@ -171,28 +172,172 @@ class OfertaAcademicaController extends Controller
         if ($request->filled('id_carrera')) {
             $query->where('id_carrera', $request->integer('id_carrera'));
         }
+        if ($request->filled('id_semestre')) {
+            $semestreId = $request->integer('id_semestre');
+            $query->whereExists(function ($sub) use ($semestreId) {
+                $sub->select(DB::raw(1))
+                    ->from('pensums')
+                    ->whereColumn('pensums.id_carrera', 'profesor_seccion.id_carrera')
+                    ->whereColumn('pensums.id_materia', 'profesor_seccion.id_materia')
+                    ->where('pensums.id_semestre', $semestreId)
+                    ->where('pensums.estatus', true);
+            });
+        }
 
-        $items = $query->get()->map(fn (ProfesorSeccion $ps) => [
-            'id' => (int) $ps->id,
-            'id_periodo_academico' => (int) $ps->id_periodo_academico,
-            'periodo' => $ps->periodo_academico?->nombre ?? '—',
-            'id_carrera' => (int) $ps->id_carrera,
-            'carrera' => $ps->carrera?->nombre ?? '—',
-            'id_materia' => (int) $ps->id_materia,
-            'materia' => $ps->materia?->nombre ?? '—',
-            'codigo_materia' => $ps->materia?->codigo ?? '',
-            'unidades_creditos' => (int) ($ps->materia?->unidades_creditos ?? 0),
-            'id_seccion' => (int) $ps->id_seccion,
-            'seccion' => $ps->seccione?->nombre ?? '—',
-            'id_usuario' => (int) $ps->id_usuario,
-            'profesor' => $ps->usuario ? trim("{$ps->usuario->nombres} {$ps->usuario->apellidos}") : '—',
-            'estatus' => (bool) $ps->estatus,
-        ])->values();
+        $pensumSemestres = DB::table('pensums')
+            ->join('semestres', 'pensums.id_semestre', '=', 'semestres.id')
+            ->where('pensums.estatus', true)
+            ->select('pensums.id_carrera', 'pensums.id_materia', 'pensums.id_semestre', 'semestres.nombre as semestre')
+            ->get()
+            ->keyBy(fn ($r) => "{$r->id_carrera}-{$r->id_materia}");
+
+        $items = $query->get()->map(function (ProfesorSeccion $ps) use ($pensumSemestres) {
+            $pen = $pensumSemestres->get("{$ps->id_carrera}-{$ps->id_materia}");
+
+            return [
+                'id' => (int) $ps->id,
+                'id_periodo_academico' => (int) $ps->id_periodo_academico,
+                'periodo' => $ps->periodo_academico?->nombre ?? '—',
+                'id_carrera' => (int) $ps->id_carrera,
+                'carrera' => $ps->carrera?->nombre ?? '—',
+                'id_semestre' => $pen ? (int) $pen->id_semestre : null,
+                'semestre' => $pen?->semestre ?? '—',
+                'id_materia' => (int) $ps->id_materia,
+                'materia' => $ps->materia?->nombre ?? '—',
+                'codigo_materia' => $ps->materia?->codigo ?? '',
+                'unidades_creditos' => (int) ($ps->materia?->unidades_creditos ?? 0),
+                'id_seccion' => (int) $ps->id_seccion,
+                'seccion' => $ps->seccione?->nombre ?? '—',
+                'id_usuario' => (int) $ps->id_usuario,
+                'profesor' => $ps->usuario ? trim("{$ps->usuario->nombres} {$ps->usuario->apellidos}") : '—',
+                'estatus' => (bool) $ps->estatus,
+            ];
+        })->values();
 
         return response()->json([
             'status' => 'ok',
             'datos' => $items,
         ], 200);
+    }
+
+    public function materiasElegibles(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'periodo_id' => ['required', 'integer', 'exists:periodo_academicos,id'],
+            'carrera_id' => ['required', 'integer', 'exists:carreras,id'],
+            'semestre_id' => ['required', 'integer', 'exists:semestres,id'],
+            'seccion_id' => ['required', 'integer', 'exists:secciones,id'],
+        ]);
+
+        $materiasPensum = DB::table('pensums')
+            ->join('materias', 'pensums.id_materia', '=', 'materias.id')
+            ->where('pensums.id_carrera', (int) $validated['carrera_id'])
+            ->where('pensums.id_semestre', (int) $validated['semestre_id'])
+            ->where('pensums.estatus', true)
+            ->where('materias.estatus', true)
+            ->orderBy('materias.nombre')
+            ->select('materias.id as id_materia', 'materias.codigo', 'materias.nombre', 'materias.unidades_creditos')
+            ->get();
+
+        $ofertasExistentes = ProfesorSeccion::with('usuario:id,nombres,apellidos')
+            ->where('id_periodo_academico', (int) $validated['periodo_id'])
+            ->where('id_carrera', (int) $validated['carrera_id'])
+            ->where('id_seccion', (int) $validated['seccion_id'])
+            ->where('estatus', true)
+            ->get()
+            ->keyBy('id_materia');
+
+        $datos = $materiasPensum->map(function ($m) use ($ofertasExistentes) {
+            $oferta = $ofertasExistentes->get($m->id_materia);
+
+            return [
+                'id_materia' => (int) $m->id_materia,
+                'codigo' => $m->codigo,
+                'nombre' => $m->nombre,
+                'unidades_creditos' => (int) $m->unidades_creditos,
+                'yaAsignada' => $oferta !== null,
+                'id_profesor_seccion' => $oferta ? (int) $oferta->id : null,
+                'id_usuario' => $oferta ? (int) $oferta->id_usuario : null,
+                'profesor' => $oferta?->usuario
+                    ? trim("{$oferta->usuario->nombres} {$oferta->usuario->apellidos}")
+                    : null,
+            ];
+        })->values();
+
+        return response()->json([
+            'status' => 'ok',
+            'datos' => $datos,
+        ], 200);
+    }
+
+    public function asignarLote(StoreOfertaLoteRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+        $defaultProfesorId = ! empty($validated['id_usuario']) ? (int) $validated['id_usuario'] : null;
+
+        $resultado = DB::transaction(function () use ($validated, $defaultProfesorId) {
+            $creadas = 0;
+            $omitidas = 0;
+            $reactivadas = 0;
+
+            foreach ($validated['asignaciones'] as $item) {
+                $idMateria = (int) $item['id_materia'];
+                $idProfesor = ! empty($item['id_usuario']) ? (int) $item['id_usuario'] : $defaultProfesorId;
+
+                if (! $idProfesor) {
+                    throw ValidationException::withMessages([
+                        'id_usuario' => 'Selecciona un profesor general o asigna uno a cada materia marcada.',
+                    ]);
+                }
+
+                $existente = ProfesorSeccion::query()
+                    ->where('id_periodo_academico', (int) $validated['id_periodo_academico'])
+                    ->where('id_carrera', (int) $validated['id_carrera'])
+                    ->where('id_materia', $idMateria)
+                    ->where('id_seccion', (int) $validated['id_seccion'])
+                    ->first();
+
+                if ($existente) {
+                    if ($existente->estatus) {
+                        $omitidas++;
+                    } else {
+                        $existente->update([
+                            'id_usuario' => $idProfesor,
+                            'estatus' => true,
+                        ]);
+                        $reactivadas++;
+                    }
+                } else {
+                    ProfesorSeccion::create([
+                        'id_periodo_academico' => (int) $validated['id_periodo_academico'],
+                        'id_carrera' => (int) $validated['id_carrera'],
+                        'id_materia' => $idMateria,
+                        'id_seccion' => (int) $validated['id_seccion'],
+                        'id_usuario' => $idProfesor,
+                        'estatus' => true,
+                    ]);
+                    $creadas++;
+                }
+            }
+
+            return [
+                'creadas' => $creadas,
+                'omitidas' => $omitidas,
+                'reactivadas' => $reactivadas,
+            ];
+        });
+
+        $totalAsignadas = $resultado['creadas'] + $resultado['reactivadas'];
+        $mensaje = "{$totalAsignadas} materia(s) asignada(s) a la sección"
+            .($resultado['omitidas'] > 0 ? " ({$resultado['omitidas']} omitida(s) por ya estar asignada(s))." : '.');
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => $mensaje,
+            'creadas' => $resultado['creadas'],
+            'reactivadas' => $resultado['reactivadas'],
+            'omitidas' => $resultado['omitidas'],
+        ], 201);
     }
 
     public function guardarOfertaSeccion(Request $request): JsonResponse

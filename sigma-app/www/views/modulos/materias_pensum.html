@@ -207,26 +207,43 @@
     <!-- SECCIONES / OFERTA -->
     <div class="tab-pane fade" id="paneMpOferta" role="tabpanel">
       <div class="sigma-card-panel p-3 p-md-4">
+        <div class="sigma-module-toolbar mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Secciones y oferta académica</h2>
+            <p class="text-muted small mb-0">Administra secciones y asigna en bloque las materias del pensum para el período activo.</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnGestionarSecciones">
+              <i class="bi bi-gear me-1"></i>Gestionar secciones
+            </button>
+            <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevaOferta">
+              <i class="bi bi-plus-circle me-1"></i>Asignar materias a sección
+            </button>
+          </div>
+        </div>
+
         <div class="row g-2 mb-3 align-items-end">
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-3 col-lg-2">
             <label for="mpOfertaPeriodoFilter" class="form-label small fw-semibold mb-1">Período</label>
             <select class="form-select" id="mpOfertaPeriodoFilter">
               <option value="">Todos los períodos</option>
             </select>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-3 col-lg-3">
             <label for="mpOfertaCarreraFilter" class="form-label small fw-semibold mb-1">Carrera</label>
             <select class="form-select" id="mpOfertaCarreraFilter">
               <option value="">Todas las carreras</option>
             </select>
           </div>
-          <div class="col-12 col-md-3">
-            <input type="search" class="form-control" id="mpOfertaSearch" placeholder="Buscar materia o profesor…" autocomplete="off" />
+          <div class="col-6 col-md-3 col-lg-2">
+            <label for="mpOfertaSemestreFilter" class="form-label small fw-semibold mb-1">Semestre</label>
+            <select class="form-select" id="mpOfertaSemestreFilter">
+              <option value="">Todos</option>
+            </select>
           </div>
-          <div class="col-12 col-md-3 text-md-end">
-            <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevaOferta">
-              <i class="bi bi-plus-circle me-1"></i>Ofertar sección
-            </button>
+          <div class="col-6 col-md-3 col-lg-5">
+            <label for="mpOfertaSearch" class="form-label small fw-semibold mb-1">Buscar</label>
+            <input type="search" class="form-control" id="mpOfertaSearch" placeholder="Buscar materia, sección o profesor…" autocomplete="off" />
           </div>
         </div>
 
@@ -236,6 +253,7 @@
               <tr>
                 <th scope="col">Período</th>
                 <th scope="col">Carrera</th>
+                <th scope="col">Semestre</th>
                 <th scope="col">Materia</th>
                 <th scope="col" class="text-center">Sección</th>
                 <th scope="col">Profesor</th>
@@ -383,42 +401,151 @@
   </div>
 </div>
 
-<!-- Modal Oferta / Sección -->
+<!-- Modal Gestionar Secciones -->
+<div class="modal fade" id="modalMpSecciones" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <div>
+          <h2 class="modal-title h5 fw-bold">Gestionar Secciones</h2>
+          <p class="text-muted small mb-0">Crea, edita o desactiva secciones disponibles para ofertar.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body pt-3 d-flex flex-column gap-3">
+        <!-- Formulario Crear / Editar sección -->
+        <form id="formMpSeccion" class="p-3 rounded-4 bg-light border">
+          <input type="hidden" id="mpSeccionId" />
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-6">
+              <label for="mpSeccionNombre" class="form-label small fw-semibold mb-1" id="mpSeccionFormTitle">Nueva sección</label>
+              <input type="text" class="form-control" id="mpSeccionNombre" maxlength="100" placeholder="Ej. 01, A, M-01…" required />
+            </div>
+            <div class="col-6 col-md-3">
+              <label for="mpSeccionEstatus" class="form-label small fw-semibold mb-1">Estatus</label>
+              <select class="form-select" id="mpSeccionEstatus">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 d-flex gap-1">
+              <button type="submit" class="btn sigma-btn-primary rounded-pill flex-grow-1" id="btnGuardarSeccion">Guardar</button>
+              <button type="button" class="btn btn-outline-secondary rounded-pill d-none" id="btnCancelarSeccionEdit" title="Cancelar edición">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Sección</th>
+                <th scope="col" class="text-center">Ofertas activas</th>
+                <th scope="col">Estatus</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="mpSeccionesBody">
+              <tr><td colspan="4" class="sigma-empty-state">Cargando secciones…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Asignación en Bloque de Materias a Sección -->
 <div class="modal fade" id="modalMpOferta" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
     <div class="modal-content rounded-4 border-0 shadow">
       <form id="formMpOferta">
         <div class="modal-header border-bottom-0 pb-0">
-          <h2 class="modal-title h5 fw-bold">Ofertar sección</h2>
+          <div>
+            <h2 class="modal-title h5 fw-bold">Asignar materias a una sección</h2>
+            <p class="text-muted small mb-0">Paso 1: selecciona el contexto académico. Paso 2: marca las materias del pensum y asigna profesores.</p>
+          </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
-        <div class="modal-body pt-3">
-          <div class="row g-3">
-            <div class="col-6">
-              <label for="mpOfPeriodo" class="form-label small fw-semibold">Período</label>
-              <select class="form-select" id="mpOfPeriodo" required></select>
+        <div class="modal-body pt-3 d-flex flex-column gap-3">
+          <!-- Paso 1 -->
+          <div class="p-3 rounded-4 bg-light border">
+            <div class="small fw-bold text-primary mb-2">Paso 1 · Contexto de la sección</div>
+            <div class="row g-2">
+              <div class="col-6 col-md-3">
+                <label for="mpOfPeriodo" class="form-label small fw-semibold mb-1">Período</label>
+                <select class="form-select" id="mpOfPeriodo" required></select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="mpOfCarrera" class="form-label small fw-semibold mb-1">Carrera</label>
+                <select class="form-select" id="mpOfCarrera" required></select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="mpOfSemestre" class="form-label small fw-semibold mb-1">Semestre</label>
+                <select class="form-select" id="mpOfSemestre" required></select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="mpOfSeccion" class="form-label small fw-semibold mb-1">Sección</label>
+                <select class="form-select" id="mpOfSeccion" required></select>
+              </div>
             </div>
-            <div class="col-6">
-              <label for="mpOfSeccion" class="form-label small fw-semibold">Sección</label>
-              <select class="form-select" id="mpOfSeccion" required></select>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="p-3 rounded-4 border">
+            <div class="sigma-module-toolbar mb-3">
+              <div class="small fw-bold text-primary">Paso 2 · Materias del pensum y profesor</div>
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="mpOfSelectAll" disabled />
+                <label class="form-check-label small fw-semibold" for="mpOfSelectAll">Seleccionar todas las elegibles</label>
+              </div>
             </div>
-            <div class="col-12">
-              <label for="mpOfCarrera" class="form-label small fw-semibold">Carrera</label>
-              <select class="form-select" id="mpOfCarrera" required></select>
+
+            <div class="row g-2 mb-3 align-items-end">
+              <div class="col-12 col-md-7">
+                <label for="mpOfProfesorGeneral" class="form-label small fw-semibold mb-1">Profesor por defecto (aplica a las seleccionadas)</label>
+                <select class="form-select" id="mpOfProfesorGeneral"></select>
+              </div>
+              <div class="col-12 col-md-5 d-grid d-md-flex justify-content-md-end">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnAplicarProfesorGeneral" disabled>
+                  <i class="bi bi-people me-1"></i>Aplicar a seleccionadas
+                </button>
+              </div>
             </div>
-            <div class="col-12">
-              <label for="mpOfMateria" class="form-label small fw-semibold">Materia</label>
-              <select class="form-select" id="mpOfMateria" required></select>
-            </div>
-            <div class="col-12">
-              <label for="mpOfProfesor" class="form-label small fw-semibold">Profesor asignado</label>
-              <select class="form-select" id="mpOfProfesor" required></select>
+
+            <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+              <table class="table table-hover align-middle sigma-table mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col" class="text-center" style="width:44px;">Sel.</th>
+                    <th scope="col">Materia</th>
+                    <th scope="col" class="text-center">UC</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" style="min-width: 240px;">Profesor asignado</th>
+                  </tr>
+                </thead>
+                <tbody id="mpOfElegiblesBody">
+                  <tr>
+                    <td colspan="5" class="sigma-empty-state">
+                      Selecciona período, carrera, semestre y sección para consultar las materias del pensum.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
         <div class="modal-footer border-top-0 pt-0">
+          <span class="small text-muted me-auto" id="mpOfSeleccionLabel">0 materias seleccionadas</span>
           <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarOferta">Ofertar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarOferta" disabled>
+            <i class="bi bi-check2-circle me-1"></i>Guardar asignación en bloque
+          </button>
         </div>
       </form>
     </div>
