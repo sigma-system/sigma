@@ -52,7 +52,11 @@ class AsistenciaController extends Controller
     public function reporte(Request $request): JsonResponse
     {
         return response()->json(
-            $this->asistenciaService->reporte($request->user()?->id, $request->query('periodo')),
+            $this->asistenciaService->reporte(
+                $request->user()?->id,
+                $request->query('periodo'),
+                $request->query('carrera_id')
+            ),
             200
         );
     }

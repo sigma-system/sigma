@@ -216,10 +216,11 @@ class AsistenciaService
         });
     }
 
-    public function reporte(?int $userId, mixed $periodoParam): array
+    public function reporte(?int $userId, mixed $periodoParam, mixed $carreraParam = null): array
     {
-        $periodo = $this->resolverPeriodo($periodoParam)
-            ?? PeriodoAcademico::query()->activos()->orderByDesc('id')->first();
+        $periodo = ($periodoParam !== null && $periodoParam !== '')
+            ? $this->resolverPeriodo($periodoParam)
+            : PeriodoAcademico::query()->activos()->orderByDesc('id')->first();
 
         if (! $periodo) {
             return [
@@ -229,6 +230,10 @@ class AsistenciaService
             ];
         }
 
+        $carreraId = ($carreraParam !== null && $carreraParam !== '' && is_numeric($carreraParam))
+            ? (int) $carreraParam
+            : null;
+
         $roles = $this->rolesUsuario($userId);
         $esGestor = $this->esGestor($roles);
         $esProfesor = in_array('profesor', $roles, true);
@@ -236,6 +241,7 @@ class AsistenciaService
 
         $query = DB::table('profesor_seccion')
             ->join('materias', 'profesor_seccion.id_materia', '=', 'materias.id')
+            ->join('carreras', 'profesor_seccion.id_carrera', '=', 'carreras.id')
             ->leftJoin('clases', function ($join) {
                 $join->on('clases.id_profesor_seccion', '=', 'profesor_seccion.id')
                     ->where('clases.estatus', true)
@@ -252,6 +258,10 @@ class AsistenciaService
             ->where('profesor_seccion.id_periodo_academico', $periodo->id)
             ->where('profesor_seccion.estatus', true);
 
+        if ($carreraId !== null) {
+            $query->where('profesor_seccion.id_carrera', $carreraId);
+        }
+
         if (! $esGestor && $esProfesor && $userId) {
             $query->where('profesor_seccion.id_usuario', $userId);
         } elseif (! $esGestor && ! $esProfesor && $esEstudiante && $userId) {
@@ -267,10 +277,12 @@ class AsistenciaService
         }
 
         $filas = $query
-            ->groupBy('materias.id', 'materias.nombre')
+            ->groupBy('materias.id', 'materias.nombre', 'carreras.id', 'carreras.nombre')
+            ->orderBy('carreras.nombre')
             ->orderBy('materias.nombre')
             ->select(
                 'materias.nombre as materia',
+                'carreras.nombre as carrera',
                 DB::raw('COUNT(DISTINCT clases.id) as clases'),
                 DB::raw("SUM(CASE WHEN LOWER(estado_asistencia.nombre) IN ('presente', 'justificado') THEN 1 ELSE 0 END) as asistencias"),
                 DB::raw("SUM(CASE WHEN LOWER(estado_asistencia.nombre) = 'ausente' THEN 1 ELSE 0 END) as inasistencias")
@@ -294,6 +306,7 @@ class AsistenciaService
 
             return [
                 'materia' => $fila->materia,
+                'carrera' => $fila->carrera,
                 'clases' => $clases,
                 'asistencias' => $asistencias,
                 'inasistencias' => $inasistencias,
