@@ -1,0 +1,173 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Períodos Académicos</h1>
+        <p class="text-muted small mb-0">Administra los períodos, fechas de inicio/culminación y su estatus.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnLimpiarFiltrosPeriodos">
+          <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+        </button>
+        <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevoPeriodo">
+          <i class="bi bi-calendar-plus me-1"></i>Nuevo período
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta de estado / API -->
+  <div id="periodosAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar3"></i></span>
+        <div>
+          <div class="text-muted small">Total</div>
+          <div class="h5 fw-bold mb-0" id="statPeriodosTotal">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></span>
+        <div>
+          <div class="text-muted small">Activos</div>
+          <div class="h5 fw-bold mb-0" id="statPeriodosActivos">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-slash-circle"></i></span>
+        <div>
+          <div class="text-muted small">Inactivos</div>
+          <div class="h5 fw-bold mb-0" id="statPeriodosInactivos">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-star-fill"></i></span>
+        <div>
+          <div class="text-muted small">Vigente</div>
+          <div class="h6 fw-bold mb-0 text-truncate" id="statPeriodoActual">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros y tabla -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="search" class="form-control border-start-0" id="periodosSearch" placeholder="Buscar por nombre (ej. 2026-I)…" autocomplete="off" />
+        </div>
+      </div>
+      <div class="col-8 col-md-3">
+        <select class="form-select" id="periodosEstatusFilter" aria-label="Filtrar por estatus">
+          <option value="">Todos los estatus</option>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+      <div class="col-4 col-md-3 d-flex align-items-center justify-content-end">
+        <span class="small text-muted fw-semibold" id="periodosCountLabel">0 registros</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle sigma-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Período</th>
+            <th scope="col">Fecha inicio</th>
+            <th scope="col">Fecha culminación</th>
+            <th scope="col">Estatus</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="periodosTableBody">
+          <tr>
+            <td colspan="5" class="sigma-empty-state">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+              Cargando períodos…
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear / Editar Período -->
+<div class="modal fade" id="modalPeriodo" tabindex="-1" aria-labelledby="modalPeriodoTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formPeriodo" novalidate>
+        <div class="modal-header border-bottom-0 pb-0">
+          <h2 class="modal-title h5 fw-bold" id="modalPeriodoTitle">Nuevo período</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <input type="hidden" id="periodoId" name="id" />
+          <div class="mb-3">
+            <label for="periodoNombre" class="form-label small fw-semibold">Nombre del período</label>
+            <input type="text" class="form-control" id="periodoNombre" name="nombre" maxlength="50" placeholder="Ej. 2026-II" required />
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label for="periodoInicio" class="form-label small fw-semibold">Fecha de inicio</label>
+              <input type="date" class="form-control" id="periodoInicio" name="fecha_inicio" required />
+            </div>
+            <div class="col-6">
+              <label for="periodoFin" class="form-label small fw-semibold">Fecha de culminación</label>
+              <input type="date" class="form-control" id="periodoFin" name="fecha_culminacion" required />
+            </div>
+          </div>
+          <div>
+            <label for="periodoEstatus" class="form-label small fw-semibold">Estatus</label>
+            <select class="form-select" id="periodoEstatus" name="estatus">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarPeriodo">
+            <i class="bi bi-check2 me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Desactivar Período -->
+<div class="modal fade" id="modalEliminarPeriodo" tabindex="-1" aria-labelledby="modalEliminarPeriodoTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h2 class="modal-title h5 fw-bold text-danger" id="modalEliminarPeriodoTitle">
+          <i class="bi bi-slash-circle me-2"></i>Desactivar período
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0" id="textoEliminarPeriodo">El período pasará a estatus Inactivo y podrás reactivarlo cuando lo necesites.</p>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger rounded-pill px-4" id="btnConfirmarEliminarPeriodo">
+          <i class="bi bi-slash-circle me-1"></i>Desactivar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

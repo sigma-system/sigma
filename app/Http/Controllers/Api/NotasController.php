@@ -18,7 +18,7 @@ class NotasController extends Controller
     {
         $resultado = $this->notaService->obtenerNotas(
             $request->user()?->id,
-            $request->only(['periodo', 'materia_id', 'seccion'])
+            $request->only(['periodo', 'carrera_id', 'materia_id', 'seccion'])
         );
 
         return response()->json($resultado, 200);

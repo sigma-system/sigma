@@ -15,6 +15,7 @@ class StoreNotasRequest extends FormRequest
     {
         return [
             'periodo' => ['required'],
+            'carrera_id' => ['nullable'],
             'materia_id' => ['required'],
             'seccion' => ['nullable'],
             'notas' => ['required', 'array'],

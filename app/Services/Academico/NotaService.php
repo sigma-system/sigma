@@ -21,6 +21,7 @@ class NotaService
     public function obtenerNotas(?int $userId, array $params): array
     {
         $periodo = $this->resolverPeriodo($params['periodo'] ?? null);
+        $carreraId = isset($params['carrera_id']) && is_numeric($params['carrera_id']) ? (int) $params['carrera_id'] : null;
         $materia = $this->resolverMateria($params['materia_id'] ?? null);
         $seccion = $this->resolverSeccion($params['seccion'] ?? null);
 
@@ -28,7 +29,7 @@ class NotaService
             return ['estudiantes' => [], 'notas' => (object) [], 'canEdit' => false];
         }
 
-        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion?->id);
+        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion?->id, $carreraId);
         if (! $ps) {
             return [
                 'estudiantes' => [],
@@ -83,6 +84,7 @@ class NotaService
     public function guardarNotas(?int $userId, array $validated): int
     {
         $periodo = $this->resolverPeriodo($validated['periodo']);
+        $carreraId = isset($validated['carrera_id']) && is_numeric($validated['carrera_id']) ? (int) $validated['carrera_id'] : null;
         $materia = $this->resolverMateria($validated['materia_id']);
         $seccion = $this->resolverSeccion($validated['seccion'] ?? null);
 
@@ -90,7 +92,7 @@ class NotaService
             throw ValidationException::withMessages(['periodo' => 'Periodo o materia no válidos.']);
         }
 
-        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion?->id);
+        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion?->id, $carreraId);
         if (! $ps) {
             throw ValidationException::withMessages([
                 'materia_id' => 'No existe una asignación docente activa para esa materia en el periodo seleccionado.',
@@ -153,15 +155,18 @@ class NotaService
             ->join('inscripciones', 'inscripcion_materias.id_inscripcion', '=', 'inscripciones.id')
             ->join('profesor_seccion', 'inscripcion_materias.id_profesor_seccion', '=', 'profesor_seccion.id')
             ->join('materias', 'profesor_seccion.id_materia', '=', 'materias.id')
+            ->join('carreras', 'profesor_seccion.id_carrera', '=', 'carreras.id')
             ->where('inscripciones.id_usuario', $userId)
             ->where('inscripciones.id_periodo_academico', $periodo->id)
             ->where('inscripcion_materias.estatus', true)
             ->where('inscripciones.estatus', true)
+            ->orderBy('carreras.nombre')
             ->orderBy('materias.nombre')
             ->select(
                 'inscripcion_materias.id as id_inscripcion_materia',
                 'profesor_seccion.id as id_profesor_seccion',
-                'materias.nombre as materia'
+                'materias.nombre as materia',
+                'carreras.nombre as carrera'
             )
             ->get();
 
@@ -205,6 +210,7 @@ class NotaService
 
             $rows[] = [
                 'materia' => $row->materia,
+                'carrera' => $row->carrera,
                 'cortes' => $valores,
                 'definitiva' => $definitiva,
                 'aprobada' => $definitiva >= self::MIN_APROBATORIA,

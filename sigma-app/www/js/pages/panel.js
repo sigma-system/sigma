@@ -49,6 +49,18 @@ const RUTAS_MODULOS = {
     moduloKey: "Reportes Asistencia",
     init: () => window.initModuloReportes,
   },
+  periodos: {
+    icono: "bi-calendar3",
+    url: "../modulos/periodos.html",
+    moduloKey: "Períodos",
+    init: () => window.initModuloPeriodos,
+  },
+  "períodos": {
+    icono: "bi-calendar3",
+    url: "../modulos/periodos.html",
+    moduloKey: "Períodos",
+    init: () => window.initModuloPeriodos,
+  },
 };
 
 const user = obtenerUsuario();

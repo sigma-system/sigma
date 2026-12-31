@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\MateriaController;
 use App\Http\Controllers\Api\NotasController;
 use App\Http\Controllers\Api\OfertaAcademicaController;
 use App\Http\Controllers\Api\PensumController;
+use App\Http\Controllers\Api\PeriodoController;
 use App\Http\Controllers\Api\PrelacionController;
 use App\Http\Controllers\Api\RolesController;
 use App\Http\Controllers\Api\SemestreController;
@@ -55,7 +56,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/roles/{id}', [RolesController::class, 'destroy'])->whereNumber('id');
     Route::put('/roles/{id}/permisos', [RolesController::class, 'syncPermisos'])->whereNumber('id');
 
-    // Académico: Catálogo de filtros, Asistencias, Notas y Reportes
+    // Académico: Períodos, Catálogo de filtros, Asistencias, Notas y Reportes
+    Route::get('/periodos', [PeriodoController::class, 'index']);
+    Route::get('/periodos/{id}', [PeriodoController::class, 'show'])->whereNumber('id');
+    Route::post('/periodos', [PeriodoController::class, 'store']);
+    Route::put('/periodos/{id}', [PeriodoController::class, 'update'])->whereNumber('id');
+    Route::patch('/periodos/{id}/activar', [PeriodoController::class, 'activar'])->whereNumber('id');
+    Route::delete('/periodos/{id}', [PeriodoController::class, 'destroy'])->whereNumber('id');
+
     Route::get('/academico/filtros', [AsistenciaController::class, 'filtros']);
 
     Route::get('/asistencias', [AsistenciaController::class, 'index']);

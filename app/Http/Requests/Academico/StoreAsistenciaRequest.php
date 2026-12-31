@@ -15,6 +15,7 @@ class StoreAsistenciaRequest extends FormRequest
     {
         return [
             'periodo' => ['required'],
+            'carrera_id' => ['nullable'],
             'materia_id' => ['required'],
             'seccion' => ['required'],
             'fecha' => ['required', 'date'],

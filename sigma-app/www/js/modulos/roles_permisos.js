@@ -102,7 +102,7 @@ window.initModuloRoles = async function (container, ctx) {
     if (!lista.length) {
       rolesBody.innerHTML = `
         <tr>
-          <td colspan="4" class="sigma-empty-state">
+          <td colspan="5" class="sigma-empty-state">
             <i class="bi bi-search d-block mb-2"></i>
             No se encontraron resultados.
           </td>
@@ -115,6 +115,7 @@ window.initModuloRoles = async function (container, ctx) {
       .map((r) => {
         const estTxt = normalizarEstatus(r.estatus);
         const esActivo = estTxt === "Activo";
+        const uCount = Number(r.usuariosCount || 0);
         const btns = [
           `<button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-select-role="${escapeHtml(r.id)}" title="Ver matriz"><i class="bi bi-sliders"></i></button>`,
         ];
@@ -123,9 +124,13 @@ window.initModuloRoles = async function (container, ctx) {
             `<button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-edit-role="${escapeHtml(r.id)}" title="Editar"><i class="bi bi-pencil"></i></button>`
           );
         }
-        if (canDelete && !r.isSystem) {
+        if (canDelete && !r.isSystem && esActivo) {
+          const bloqueado = uCount > 0;
+          const title = bloqueado
+            ? `No se puede desactivar: tiene ${uCount} usuario(s) activo(s) asignado(s)`
+            : "Desactivar rol";
           btns.push(
-            `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-del-role="${escapeHtml(r.id)}" title="Eliminar"><i class="bi bi-trash3"></i></button>`
+            `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-del-role="${escapeHtml(r.id)}" title="${escapeHtml(title)}" ${bloqueado ? "disabled" : ""}><i class="bi bi-slash-circle"></i></button>`
           );
         }
 
@@ -133,6 +138,11 @@ window.initModuloRoles = async function (container, ctx) {
           <tr>
             <td class="fw-semibold">${escapeHtml(r.nombre)}</td>
             <td class="text-muted">${escapeHtml(r.descripcion || "Sin descripción")}</td>
+            <td class="text-center">
+              <span class="badge rounded-pill ${uCount > 0 ? "text-bg-primary" : "text-bg-light border text-muted"}">
+                ${uCount}
+              </span>
+            </td>
             <td><span class="badge rounded-pill ${esActivo ? "text-bg-success" : "text-bg-secondary"}">${escapeHtml(estTxt)}</span></td>
             <td class="text-end text-nowrap"><div class="d-inline-flex gap-1">${btns.join("")}</div></td>
           </tr>
@@ -292,9 +302,13 @@ window.initModuloRoles = async function (container, ctx) {
     if (delBtn && canDelete) {
       const role = roles.find((r) => String(r.id) === delBtn.dataset.delRole);
       if (!role || !modalDel) return;
+      if (Number(role.usuariosCount || 0) > 0) {
+        toast(`No se puede desactivar "${role.nombre}" porque tiene ${role.usuariosCount} usuario(s) activo(s).`, "warning");
+        return;
+      }
       rolAEliminar = role;
       container.querySelector("#textoEliminarRol").textContent =
-        `Se eliminará el rol "${role.nombre}" y sus permisos asignados. Esta acción no se puede deshacer.`;
+        `El rol "${role.nombre}" pasará a estatus Inactivo y podrás reactivarlo luego desde Editar.`;
       modalDel.show();
     }
   }, { signal });
@@ -348,12 +362,12 @@ window.initModuloRoles = async function (container, ctx) {
       await apiRequest(`/roles/${encodeURIComponent(rolAEliminar.id)}`, {
         method: "DELETE",
       });
-      toast(`Rol "${rolAEliminar.nombre}" eliminado.`, "success");
+      toast(`Rol "${rolAEliminar.nombre}" desactivado.`, "success");
       rolAEliminar = null;
       modalDel?.hide();
       await cargarRoles();
     } catch (err) {
-      toast(err.message || "No se pudo eliminar el rol.", "danger");
+      toast(err.message || "No se pudo desactivar el rol.", "danger");
     } finally {
       btnConfirmarDel.disabled = false;
     }

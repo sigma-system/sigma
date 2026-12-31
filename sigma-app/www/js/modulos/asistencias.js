@@ -1,4 +1,4 @@
-/* ===== SIGMA · Módulo AJAX: Pase de Lista (Asistencias) ===== */
+/* ===== SIGMA · Módulo AJAX: Pase de Lista (Asistencias en cascada) ===== */
 window.initModuloAsistencias = async function (container, ctx) {
   const { signal, moduloNombre, tienePermiso, apiRequest, toast, escapeHtml, iniciales } = ctx;
 
@@ -15,6 +15,7 @@ window.initModuloAsistencias = async function (container, ctx) {
   const btnGuardar = container.querySelector("#btnGuardarAsistencia");
 
   const selPeriodo = container.querySelector("#asisPeriodo");
+  const selCarrera = container.querySelector("#asisCarrera");
   const selMateria = container.querySelector("#asisMateria");
   const selSeccion = container.querySelector("#asisSeccion");
   const inputFecha = container.querySelector("#asisFecha");
@@ -52,6 +53,13 @@ window.initModuloAsistencias = async function (container, ctx) {
     return;
   }
 
+  function setSelectEmpty(sel, placeholder, disable = true) {
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>`;
+    sel.value = "";
+    sel.disabled = disable;
+  }
+
   function actualizarResumen() {
     const counts = { presente: 0, ausente: 0, justificado: 0 };
     estudiantes.forEach((e) => {
@@ -85,7 +93,7 @@ window.initModuloAsistencias = async function (container, ctx) {
         <tr>
           <td colspan="3" class="sigma-empty-state">
             <i class="bi bi-calendar2-check d-block mb-2"></i>
-            Selecciona materia, sección y fecha para cargar la lista de estudiantes.
+            Selecciona periodo, carrera, materia, sección y fecha para cargar la lista de estudiantes.
           </td>
         </tr>
       `;
@@ -145,9 +153,83 @@ window.initModuloAsistencias = async function (container, ctx) {
     actualizarResumen();
   }
 
+  async function cargarFiltros({ nivel = "periodo" } = {}) {
+    hideAlert();
+    const params = new URLSearchParams();
+    if (selPeriodo.value) params.set("periodo", selPeriodo.value);
+    if (nivel !== "periodo" && selCarrera.value) params.set("carrera_id", selCarrera.value);
+    if (nivel === "materia" && selMateria.value) params.set("materia_id", selMateria.value);
+
+    try {
+      const data = await apiRequest(`/academico/filtros?${params.toString()}`);
+
+      if (nivel === "inicial" || nivel === "periodo") {
+        const periodos = Array.isArray(data.periodos) ? data.periodos : [];
+        if (!periodos.length) {
+          setSelectEmpty(selPeriodo, "Sin períodos activos", true);
+          setSelectEmpty(selCarrera, "Sin oferta disponible", true);
+          setSelectEmpty(selMateria, "Sin oferta disponible", true);
+          setSelectEmpty(selSeccion, "Sin oferta disponible", true);
+          showAlert("info", "No hay períodos académicos activos registrados.");
+          return;
+        }
+
+        if (nivel === "inicial") {
+          selPeriodo.innerHTML = periodos
+            .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>`)
+            .join("");
+          selPeriodo.disabled = false;
+          const activo = periodos.find((p) => p.nombre === data.periodoActivo) || periodos[0];
+          selPeriodo.value = String(activo.id);
+        }
+
+        const carreras = Array.isArray(data.carreras) ? data.carreras : [];
+        if (!carreras.length) {
+          setSelectEmpty(selCarrera, "Sin carreras ofertadas", true);
+        } else {
+          selCarrera.innerHTML =
+            `<option value="">Selecciona carrera…</option>` +
+            carreras.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}</option>`).join("");
+          selCarrera.disabled = false;
+        }
+        setSelectEmpty(selMateria, "Selecciona carrera…", true);
+        setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      }
+
+      if (nivel === "carrera") {
+        const materias = Array.isArray(data.materias) ? data.materias : [];
+        if (!materias.length) {
+          setSelectEmpty(selMateria, "Sin materias ofertadas", true);
+        } else {
+          selMateria.innerHTML =
+            `<option value="">Selecciona materia…</option>` +
+            materias
+              .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.codigo ? `${m.codigo} · ${m.nombre}` : m.nombre)}</option>`)
+              .join("");
+          selMateria.disabled = false;
+        }
+        setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      }
+
+      if (nivel === "materia") {
+        const secciones = Array.isArray(data.secciones) ? data.secciones : [];
+        if (!secciones.length) {
+          setSelectEmpty(selSeccion, "Sin secciones ofertadas", true);
+        } else {
+          selSeccion.innerHTML =
+            `<option value="">Selecciona sección…</option>` +
+            secciones.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nombre)}</option>`).join("");
+          selSeccion.disabled = false;
+        }
+      }
+    } catch (err) {
+      showAlert("warning", `No se pudieron cargar los filtros académicos: ${err.message}`, true);
+    }
+  }
+
   async function cargarAsistencia() {
     hideAlert();
-    if (!selMateria.value || !selSeccion.value || !inputFecha.value) {
+    if (!selPeriodo.value || !selCarrera.value || !selMateria.value || !selSeccion.value || !inputFecha.value) {
       estudiantes = [];
       estados = {};
       renderTabla();
@@ -165,6 +247,7 @@ window.initModuloAsistencias = async function (container, ctx) {
 
     const params = new URLSearchParams({
       periodo: selPeriodo.value,
+      carrera_id: selCarrera.value,
       materia_id: selMateria.value,
       seccion: selSeccion.value,
       fecha: inputFecha.value,
@@ -180,6 +263,7 @@ window.initModuloAsistencias = async function (container, ctx) {
       });
       txtObs.value = data.record?.observacion || "";
       renderTabla();
+      if (data.message && !estudiantes.length) showAlert("info", data.message);
     } catch (err) {
       estudiantes = [];
       estados = {};
@@ -188,6 +272,39 @@ window.initModuloAsistencias = async function (container, ctx) {
     }
   }
 
+  selPeriodo?.addEventListener("change", async () => {
+    estudiantes = [];
+    estados = {};
+    renderTabla();
+    await cargarFiltros({ nivel: "periodo" });
+  }, { signal });
+
+  selCarrera?.addEventListener("change", async () => {
+    estudiantes = [];
+    estados = {};
+    renderTabla();
+    if (!selCarrera.value) {
+      setSelectEmpty(selMateria, "Selecciona carrera…", true);
+      setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      return;
+    }
+    await cargarFiltros({ nivel: "carrera" });
+  }, { signal });
+
+  selMateria?.addEventListener("change", async () => {
+    estudiantes = [];
+    estados = {};
+    renderTabla();
+    if (!selMateria.value) {
+      setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      return;
+    }
+    await cargarFiltros({ nivel: "materia" });
+  }, { signal });
+
+  selSeccion?.addEventListener("change", cargarAsistencia, { signal });
+  inputFecha?.addEventListener("change", cargarAsistencia, { signal });
+
   tbody.addEventListener("change", (e) => {
     const input = e.target.closest('input[type="radio"][data-est-id]');
     if (!input) return;
@@ -195,10 +312,6 @@ window.initModuloAsistencias = async function (container, ctx) {
     actualizarResumen();
     if (estadoFilter.value) renderTabla();
   }, { signal });
-
-  [selPeriodo, selMateria, selSeccion, inputFecha].forEach((el) => {
-    el?.addEventListener("change", cargarAsistencia, { signal });
-  });
 
   searchInput?.addEventListener("input", renderTabla, { signal });
   estadoFilter?.addEventListener("change", renderTabla, { signal });
@@ -215,8 +328,8 @@ window.initModuloAsistencias = async function (container, ctx) {
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!canSave) return;
-    if (!selMateria.value || !selSeccion.value || !inputFecha.value) {
-      toast("Selecciona materia, sección y fecha antes de guardar.", "warning");
+    if (!selPeriodo.value || !selCarrera.value || !selMateria.value || !selSeccion.value || !inputFecha.value) {
+      toast("Selecciona periodo, carrera, materia, sección y fecha antes de guardar.", "warning");
       return;
     }
 
@@ -226,6 +339,7 @@ window.initModuloAsistencias = async function (container, ctx) {
         method: "POST",
         body: JSON.stringify({
           periodo: selPeriodo.value,
+          carrera_id: selCarrera.value,
           materia_id: selMateria.value,
           seccion: selSeccion.value,
           fecha: inputFecha.value,
@@ -241,53 +355,11 @@ window.initModuloAsistencias = async function (container, ctx) {
     }
   }, { signal });
 
-  async function cargarFiltros() {
-    try {
-      const data = await apiRequest("/academico/filtros");
-      if (Array.isArray(data.periodos) && data.periodos.length && selPeriodo) {
-        const prev = selPeriodo.value;
-        selPeriodo.innerHTML = data.periodos
-          .map((p) => `<option value="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)}</option>`)
-          .join("");
-        selPeriodo.value = data.periodos.some((p) => p.nombre === prev)
-          ? prev
-          : (data.periodoActivo || data.periodos[0].nombre);
-      }
-      if (Array.isArray(data.materias) && data.materias.length && selMateria) {
-        const prev = selMateria.value;
-        selMateria.innerHTML =
-          `<option value="">Selecciona…</option>` +
-          data.materias
-            .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.codigo ? `${m.codigo} · ${m.nombre}` : m.nombre)}</option>`)
-            .join("");
-        if (data.materias.some((m) => String(m.id) === String(prev))) selMateria.value = prev;
-      }
-      if (Array.isArray(data.secciones) && data.secciones.length && selSeccion) {
-        const prev = selSeccion.value;
-        selSeccion.innerHTML =
-          `<option value="">Selecciona…</option>` +
-          data.secciones
-            .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nombre)}</option>`)
-            .join("");
-        if (data.secciones.some((s) => String(s.id) === String(prev))) selSeccion.value = prev;
-      }
-    } catch {
-      try {
-        const pa = await apiRequest("/inscripciones/periodo-activo");
-        const nombre = pa?.datos?.nombre;
-        if (nombre && selPeriodo) {
-          selPeriodo.innerHTML = `<option value="${escapeHtml(nombre)}">${escapeHtml(nombre)}</option>`;
-        }
-      } catch {
-        // Conserva opciones por defecto si el backend aún no está desplegado
-      }
-    }
-  }
-
   window.__sigmaModuleRefresh = async () => {
-    await cargarFiltros();
+    await cargarFiltros({ nivel: "inicial" });
     await cargarAsistencia();
   };
-  await cargarFiltros();
+
   renderTabla();
+  await cargarFiltros({ nivel: "inicial" });
 };

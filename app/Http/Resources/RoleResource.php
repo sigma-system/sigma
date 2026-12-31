@@ -50,6 +50,7 @@ class RoleResource extends JsonResource
             'descripcion' => $this->descripcion,
             'estatus' => $this->estatus ? 'Activo' : 'Inactivo',
             'isSystem' => mb_strtolower(trim($this->nombre)) === 'administrador',
+            'usuariosCount' => (int) ($this->usuarios_activos_count ?? 0),
             'permisos' => $matriz,
         ];
     }

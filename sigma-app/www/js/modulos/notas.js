@@ -1,4 +1,4 @@
-/* ===== SIGMA · Módulo AJAX: Notas y Boletín ===== */
+/* ===== SIGMA · Módulo AJAX: Notas y Boletín (Filtros en cascada) ===== */
 window.initModuloNotas = async function (container, ctx) {
   const { signal, rolActivo, moduloNombre, tienePermiso, apiRequest, toast, escapeHtml, iniciales } = ctx;
 
@@ -24,9 +24,12 @@ window.initModuloNotas = async function (container, ctx) {
 
   const formDocente = container.querySelector("#notasForm");
   const selPeriodo = container.querySelector("#notasPeriodo");
+  const selCarrera = container.querySelector("#notasCarrera");
   const selMateria = container.querySelector("#notasMateria");
+  const selSeccion = container.querySelector("#notasSeccion");
   const searchDocente = container.querySelector("#notasSearch");
   const estadoDocente = container.querySelector("#notasEstadoFilter");
+  const contextLabel = container.querySelector("#notasContextLabel");
   const tbodyDocente = container.querySelector("#notasTableBody");
   const btnGuardar = container.querySelector("#btnGuardarNotas");
   const permisoHint = container.querySelector("#notasPermisoHint");
@@ -64,6 +67,22 @@ window.initModuloNotas = async function (container, ctx) {
     alertEl.innerHTML = "";
   }
 
+  function setSelectEmpty(sel, placeholder, disable = true) {
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>`;
+    sel.value = "";
+    sel.disabled = disable;
+  }
+
+  function actualizarContextLabel() {
+    if (!contextLabel) return;
+    const parts = [];
+    if (selCarrera?.value) parts.push(selCarrera.options[selCarrera.selectedIndex]?.text || "");
+    if (selMateria?.value) parts.push(selMateria.options[selMateria.selectedIndex]?.text || "");
+    if (selSeccion?.value) parts.push(`Sección ${selSeccion.options[selSeccion.selectedIndex]?.text || ""}`);
+    contextLabel.textContent = parts.length ? parts.join(" · ") : "Selecciona periodo, carrera y materia";
+  }
+
   if (!canView) {
     tbodyDocente.innerHTML = `<tr><td colspan="7" class="sigma-empty-state"><i class="bi bi-lock d-block mb-2"></i>No tienes permiso para ver Notas.</td></tr>`;
     tbodyBol.innerHTML = `<tr><td colspan="7" class="sigma-empty-state"><i class="bi bi-lock d-block mb-2"></i>No tienes permiso para ver el boletín.</td></tr>`;
@@ -97,6 +116,7 @@ window.initModuloNotas = async function (container, ctx) {
   }
 
   function renderDocente() {
+    actualizarContextLabel();
     const editable = canWrite && canEditBackend;
     if (btnGuardar) btnGuardar.disabled = !editable || !estudiantes.length;
     if (permisoHint) {
@@ -110,7 +130,7 @@ window.initModuloNotas = async function (container, ctx) {
         <tr>
           <td colspan="7" class="sigma-empty-state">
             <i class="bi bi-journal-text d-block mb-2"></i>
-            Selecciona una materia para cargar las calificaciones.
+            Selecciona periodo, carrera y materia para cargar las calificaciones.
           </td>
         </tr>
       `;
@@ -190,7 +210,10 @@ window.initModuloNotas = async function (container, ctx) {
     const est = (estadoBol?.value || "").trim();
 
     const filtrados = boletinRows.filter((r) => {
-      const matchQ = !q || String(r.materia || "").toLowerCase().includes(q);
+      const matchQ =
+        !q ||
+        String(r.materia || "").toLowerCase().includes(q) ||
+        String(r.carrera || "").toLowerCase().includes(q);
       const aprobada = Boolean(r.aprobada);
       const matchEst =
         !est ||
@@ -228,7 +251,10 @@ window.initModuloNotas = async function (container, ctx) {
         const def = Number(r.definitiva || 0);
         return `
           <tr>
-            <td class="fw-semibold">${escapeHtml(r.materia)}</td>
+            <td>
+              <div class="fw-semibold">${escapeHtml(r.materia)}</div>
+              ${r.carrera ? `<div class="small text-muted">${escapeHtml(r.carrera)}</div>` : ""}
+            </td>
             ${cortes.map((x) => `<td class="text-center">${escapeHtml(x)}</td>`).join("")}
             <td class="text-center fw-bold ${r.aprobada ? "text-success" : "text-danger"}">${def.toFixed(1)}</td>
             <td class="text-end">
@@ -244,8 +270,88 @@ window.initModuloNotas = async function (container, ctx) {
       .join("");
   }
 
+  async function cargarFiltros({ nivel = "inicial" } = {}) {
+    hideAlert();
+    const params = new URLSearchParams();
+    if (selPeriodo?.value) params.set("periodo", selPeriodo.value);
+    if (nivel !== "periodo" && selCarrera?.value) params.set("carrera_id", selCarrera.value);
+    if (nivel === "materia" && selMateria?.value) params.set("materia_id", selMateria.value);
+
+    try {
+      const data = await apiRequest(`/academico/filtros?${params.toString()}`);
+
+      if (nivel === "inicial" || nivel === "periodo") {
+        const periodos = Array.isArray(data.periodos) ? data.periodos : [];
+        if (!periodos.length) {
+          setSelectEmpty(selPeriodo, "Sin períodos activos", true);
+          setSelectEmpty(selBolPeriodo, "Sin períodos activos", true);
+          setSelectEmpty(selCarrera, "Sin oferta disponible", true);
+          setSelectEmpty(selMateria, "Sin oferta disponible", true);
+          setSelectEmpty(selSeccion, "Sin oferta disponible", true);
+          return;
+        }
+
+        if (nivel === "inicial") {
+          const opts = periodos.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>`).join("");
+          const activo = periodos.find((p) => p.nombre === data.periodoActivo) || periodos[0];
+          if (selPeriodo) {
+            selPeriodo.innerHTML = opts;
+            selPeriodo.disabled = false;
+            selPeriodo.value = String(activo.id);
+          }
+          if (selBolPeriodo) {
+            selBolPeriodo.innerHTML = opts;
+            selBolPeriodo.disabled = false;
+            selBolPeriodo.value = String(activo.id);
+          }
+        }
+
+        const carreras = Array.isArray(data.carreras) ? data.carreras : [];
+        if (!carreras.length) {
+          setSelectEmpty(selCarrera, "Sin carreras ofertadas", true);
+        } else {
+          selCarrera.innerHTML =
+            `<option value="">Selecciona carrera…</option>` +
+            carreras.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}</option>`).join("");
+          selCarrera.disabled = false;
+        }
+        setSelectEmpty(selMateria, "Selecciona carrera…", true);
+        setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      }
+
+      if (nivel === "carrera") {
+        const materias = Array.isArray(data.materias) ? data.materias : [];
+        if (!materias.length) {
+          setSelectEmpty(selMateria, "Sin materias ofertadas", true);
+        } else {
+          selMateria.innerHTML =
+            `<option value="">Selecciona materia…</option>` +
+            materias
+              .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.codigo ? `${m.codigo} · ${m.nombre}` : m.nombre)}</option>`)
+              .join("");
+          selMateria.disabled = false;
+        }
+        setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      }
+
+      if (nivel === "materia") {
+        const secciones = Array.isArray(data.secciones) ? data.secciones : [];
+        if (!secciones.length) {
+          setSelectEmpty(selSeccion, "Sin secciones", true);
+        } else {
+          selSeccion.innerHTML =
+            `<option value="">Todas</option>` +
+            secciones.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nombre)}</option>`).join("");
+          selSeccion.disabled = false;
+        }
+      }
+    } catch (err) {
+      showAlert("warning", `No se pudieron cargar los filtros académicos: ${err.message}`, true);
+    }
+  }
+
   async function cargarNotasDocente() {
-    if (esEstudiante || !selMateria.value) {
+    if (esEstudiante || !selPeriodo.value || !selCarrera.value || !selMateria.value) {
       estudiantes = [];
       notasMap = {};
       renderDocente();
@@ -264,8 +370,10 @@ window.initModuloNotas = async function (container, ctx) {
 
     const params = new URLSearchParams({
       periodo: selPeriodo.value,
+      carrera_id: selCarrera.value,
       materia_id: selMateria.value,
     });
+    if (selSeccion?.value) params.set("seccion", selSeccion.value);
 
     try {
       const data = await apiRequest(`/notas?${params.toString()}`);
@@ -277,6 +385,7 @@ window.initModuloNotas = async function (container, ctx) {
       });
       canEditBackend = data.canEdit !== undefined ? Boolean(data.canEdit) : canWrite;
       renderDocente();
+      if (data.message && !estudiantes.length) showAlert("info", data.message);
     } catch (err) {
       estudiantes = [];
       notasMap = {};
@@ -286,6 +395,12 @@ window.initModuloNotas = async function (container, ctx) {
   }
 
   async function cargarBoletin() {
+    if (!selBolPeriodo?.value) {
+      boletinRows = [];
+      renderBoletin();
+      return;
+    }
+
     tbodyBol.innerHTML = `
       <tr>
         <td colspan="7" class="sigma-empty-state">
@@ -311,11 +426,46 @@ window.initModuloNotas = async function (container, ctx) {
   }
 
   async function recargarTodo() {
+    await cargarFiltros({ nivel: "inicial" });
     await Promise.all([
       esEstudiante ? Promise.resolve() : cargarNotasDocente(),
       cargarBoletin(),
     ]);
   }
+
+  selPeriodo?.addEventListener("change", async () => {
+    estudiantes = [];
+    notasMap = {};
+    await cargarFiltros({ nivel: "periodo" });
+    renderDocente();
+  }, { signal });
+
+  selCarrera?.addEventListener("change", async () => {
+    estudiantes = [];
+    notasMap = {};
+    if (!selCarrera.value) {
+      setSelectEmpty(selMateria, "Selecciona carrera…", true);
+      setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      renderDocente();
+      return;
+    }
+    await cargarFiltros({ nivel: "carrera" });
+    renderDocente();
+  }, { signal });
+
+  selMateria?.addEventListener("change", async () => {
+    estudiantes = [];
+    notasMap = {};
+    if (!selMateria.value) {
+      setSelectEmpty(selSeccion, "Selecciona materia…", true);
+      renderDocente();
+      return;
+    }
+    await cargarFiltros({ nivel: "materia" });
+    await cargarNotasDocente();
+  }, { signal });
+
+  selSeccion?.addEventListener("change", cargarNotasDocente, { signal });
 
   tbodyDocente.addEventListener("input", (e) => {
     const input = e.target.closest("input[data-corte]");
@@ -389,8 +539,8 @@ window.initModuloNotas = async function (container, ctx) {
   formDocente?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!(canWrite && canEditBackend)) return;
-    if (!selMateria.value) {
-      toast("Selecciona una materia antes de guardar.", "warning");
+    if (!selPeriodo.value || !selCarrera.value || !selMateria.value) {
+      toast("Selecciona periodo, carrera y materia antes de guardar.", "warning");
       return;
     }
 
@@ -400,7 +550,9 @@ window.initModuloNotas = async function (container, ctx) {
         method: "POST",
         body: JSON.stringify({
           periodo: selPeriodo.value,
+          carrera_id: selCarrera.value,
           materia_id: selMateria.value,
+          seccion: selSeccion?.value || null,
           notas: notasMap,
         }),
       });
@@ -412,8 +564,6 @@ window.initModuloNotas = async function (container, ctx) {
     }
   }, { signal });
 
-  selPeriodo?.addEventListener("change", cargarNotasDocente, { signal });
-  selMateria?.addEventListener("change", cargarNotasDocente, { signal });
   searchDocente?.addEventListener("input", renderDocente, { signal });
   estadoDocente?.addEventListener("change", renderDocente, { signal });
 
@@ -421,52 +571,9 @@ window.initModuloNotas = async function (container, ctx) {
   searchBol?.addEventListener("input", renderBoletin, { signal });
   estadoBol?.addEventListener("change", renderBoletin, { signal });
 
-  async function cargarFiltros() {
-    try {
-      const data = await apiRequest("/academico/filtros");
-      if (Array.isArray(data.periodos) && data.periodos.length) {
-        const htmlPeriodos = data.periodos
-          .map((p) => `<option value="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)}</option>`)
-          .join("");
-        [selPeriodo, selBolPeriodo].forEach((sel) => {
-          if (!sel) return;
-          const prev = sel.value;
-          sel.innerHTML = htmlPeriodos;
-          sel.value = data.periodos.some((p) => p.nombre === prev)
-            ? prev
-            : (data.periodoActivo || data.periodos[0].nombre);
-        });
-      }
-      if (Array.isArray(data.materias) && data.materias.length && selMateria) {
-        const prev = selMateria.value;
-        selMateria.innerHTML =
-          `<option value="">Selecciona…</option>` +
-          data.materias
-            .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.codigo ? `${m.codigo} · ${m.nombre}` : m.nombre)}</option>`)
-            .join("");
-        if (data.materias.some((m) => String(m.id) === String(prev))) selMateria.value = prev;
-      }
-    } catch {
-      try {
-        const pa = await apiRequest("/inscripciones/periodo-activo");
-        const nombre = pa?.datos?.nombre;
-        if (nombre) {
-          const opt = `<option value="${escapeHtml(nombre)}">${escapeHtml(nombre)}</option>`;
-          if (selPeriodo) selPeriodo.innerHTML = opt;
-          if (selBolPeriodo) selBolPeriodo.innerHTML = opt;
-        }
-      } catch {
-        // Conserva opciones por defecto si el backend aún no está desplegado
-      }
-    }
-  }
+  window.__sigmaModuleRefresh = recargarTodo;
 
-  window.__sigmaModuleRefresh = async () => {
-    await cargarFiltros();
-    await recargarTodo();
-  };
-
-  await cargarFiltros();
+  await cargarFiltros({ nivel: "inicial" });
   renderDocente();
   await cargarBoletin();
 

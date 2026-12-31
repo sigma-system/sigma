@@ -73,30 +73,40 @@
             <div class="col-6 col-md-2">
               <label for="notasPeriodo" class="form-label small fw-semibold mb-1">Periodo</label>
               <select class="form-select" id="notasPeriodo" name="periodo">
-                <option value="2026-I">2026-I</option>
-                <option value="2025-II">2025-II</option>
+                <option value="">Sin períodos</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label for="notasCarrera" class="form-label small fw-semibold mb-1">Carrera</label>
+              <select class="form-select" id="notasCarrera" name="carrera_id" disabled>
+                <option value="">Selecciona periodo…</option>
               </select>
             </div>
             <div class="col-6 col-md-3">
               <label for="notasMateria" class="form-label small fw-semibold mb-1">Materia</label>
-              <select class="form-select" id="notasMateria" name="materia_id">
-                <option value="">Selecciona…</option>
-                <option value="1">Cálculo II</option>
-                <option value="2">Física General</option>
-                <option value="3">Programación I</option>
+              <select class="form-select" id="notasMateria" name="materia_id" disabled>
+                <option value="">Selecciona carrera…</option>
               </select>
             </div>
-            <div class="col-12 col-md-4">
-              <label for="notasSearch" class="form-label small fw-semibold mb-1">Buscar estudiante</label>
-              <input type="search" class="form-control" id="notasSearch" placeholder="Nombre o cédula…" autocomplete="off" />
+            <div class="col-6 col-md-2">
+              <label for="notasSeccion" class="form-label small fw-semibold mb-1">Sección</label>
+              <select class="form-select" id="notasSeccion" name="seccion" disabled>
+                <option value="">Todas</option>
+              </select>
             </div>
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-2">
               <label for="notasEstadoFilter" class="form-label small fw-semibold mb-1">Estado</label>
               <select class="form-select" id="notasEstadoFilter">
                 <option value="">Todos</option>
                 <option value="aprobado">Aprobados (≥ 10)</option>
                 <option value="reprobado">Reprobados (&lt; 10)</option>
               </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <input type="search" class="form-control" id="notasSearch" placeholder="Buscar estudiante por nombre o cédula…" autocomplete="off" />
+            </div>
+            <div class="col-12 col-md-6 text-md-end">
+              <span class="small text-muted fw-semibold" id="notasContextLabel">Selecciona periodo, carrera y materia</span>
             </div>
           </div>
 
@@ -182,13 +192,12 @@
             <div class="col-6 col-md-3">
               <label for="bolPeriodo" class="form-label small fw-semibold mb-1">Periodo</label>
               <select class="form-select" id="bolPeriodo">
-                <option value="2026-I">2026-I</option>
-                <option value="2025-II">2025-II</option>
+                <option value="">Sin períodos</option>
               </select>
             </div>
             <div class="col-12 col-md-5">
-              <label for="bolSearch" class="form-label small fw-semibold mb-1">Buscar materia</label>
-              <input type="search" class="form-control" id="bolSearch" placeholder="Filtrar por nombre de materia…" autocomplete="off" />
+              <label for="bolSearch" class="form-label small fw-semibold mb-1">Buscar materia o carrera</label>
+              <input type="search" class="form-control" id="bolSearch" placeholder="Filtrar por materia o carrera…" autocomplete="off" />
             </div>
             <div class="col-6 col-md-4">
               <label for="bolEstadoFilter" class="form-label small fw-semibold mb-1">Estado</label>

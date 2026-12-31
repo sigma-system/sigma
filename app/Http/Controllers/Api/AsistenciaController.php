@@ -14,16 +14,22 @@ class AsistenciaController extends Controller
         protected AsistenciaService $asistenciaService
     ) {}
 
-    public function filtros(): JsonResponse
+    public function filtros(Request $request): JsonResponse
     {
-        return response()->json($this->asistenciaService->filtros(), 200);
+        return response()->json(
+            $this->asistenciaService->filtros(
+                $request->user()?->id,
+                $request->only(['periodo', 'carrera_id', 'materia_id'])
+            ),
+            200
+        );
     }
 
     public function index(Request $request): JsonResponse
     {
         $resultado = $this->asistenciaService->obtenerAsistencia(
             $request->user()?->id,
-            $request->only(['periodo', 'materia_id', 'seccion', 'fecha'])
+            $request->only(['periodo', 'carrera_id', 'materia_id', 'seccion', 'fecha'])
         );
 
         return response()->json($resultado, 200);

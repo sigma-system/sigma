@@ -147,13 +147,14 @@
               <input type="password" class="form-control" id="usuarioClave" name="clave" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
               <div class="form-text" id="usuarioClaveHelp">Requerida al crear la cuenta.</div>
             </div>
-            <div class="col-12 col-md-6">
-              <label for="usuarioRol" class="form-label small fw-semibold">Rol</label>
-              <select class="form-select" id="usuarioRol" name="rol" required>
-                <option value="">Seleccionar rol…</option>
-              </select>
+            <div class="col-12 col-md-8">
+              <label class="form-label small fw-semibold d-block mb-1">Roles asignados <span class="text-danger">*</span></label>
+              <div id="usuarioRolesChecks" class="border rounded-3 p-2 bg-light d-flex flex-wrap gap-2">
+                <span class="text-muted small">Cargando roles…</span>
+              </div>
+              <div class="form-text">Puedes asignar uno o varios roles al mismo usuario.</div>
             </div>
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-4">
               <label for="usuarioEstatus" class="form-label small fw-semibold">Estatus</label>
               <select class="form-select" id="usuarioEstatus" name="estatus">
                 <option value="Activo">Activo</option>

@@ -1,4 +1,4 @@
-/* ===== SIGMA · Módulo AJAX: Gestión de Usuarios ===== */
+/* ===== SIGMA · Módulo AJAX: Gestión de Usuarios (Multi-Rol) ===== */
 window.initModuloUsuarios = async function (container, ctx) {
   const { signal, usuario, rolActivo, moduloNombre, tienePermiso, apiRequest, toast, escapeHtml, iniciales } = ctx;
 
@@ -15,6 +15,7 @@ window.initModuloUsuarios = async function (container, ctx) {
   const countLabel = container.querySelector("#usuariosCountLabel");
   const btnNuevo = container.querySelector("#btnNuevoUsuario");
   const btnLimpiar = container.querySelector("#btnLimpiarFiltrosUsuarios");
+  const rolesChecksContainer = container.querySelector("#usuarioRolesChecks");
 
   const modalEl = container.querySelector("#modalUsuario");
   const modalDelEl = container.querySelector("#modalEliminarUsuario");
@@ -24,16 +25,8 @@ window.initModuloUsuarios = async function (container, ctx) {
   const btnGuardar = container.querySelector("#btnGuardarUsuario");
   const btnConfirmarDel = container.querySelector("#btnConfirmarEliminarUsuario");
 
-  const ROLES_BASE = [
-    { id: "administrador", nombre: "Administrador" },
-    { id: "coordinador", nombre: "Coordinador" },
-    { id: "secretaria", nombre: "Secretaría" },
-    { id: "profesor", nombre: "Profesor" },
-    { id: "estudiante", nombre: "Estudiante" },
-  ];
-
   let usuariosCache = [];
-  let rolesOptions = [...ROLES_BASE];
+  let rolesOptions = [];
   let usuarioAEliminar = null;
 
   function showAlert(type, msg, showRetry = false) {
@@ -73,21 +66,46 @@ window.initModuloUsuarios = async function (container, ctx) {
     return String(valor || "Inactivo");
   }
 
-  function renderSelectRoles() {
-    const rolSelect = container.querySelector("#usuarioRol");
-    if (rolSelect) {
-      rolSelect.innerHTML =
-        `<option value="">Seleccionar rol…</option>` +
-        rolesOptions
-          .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nombre)}</option>`)
+  function rolesDeUsuario(u) {
+    if (Array.isArray(u.roles) && u.roles.length) return u.roles;
+    if (u.rolNombre) return [{ id: Number(u.id_rol || 0), nombre: u.rolNombre }];
+    if (u.rol) return [{ id: Number(u.id_rol || 0), nombre: u.rol }];
+    return [];
+  }
+
+  function idsRolesDeUsuario(u) {
+    if (Array.isArray(u.rolesIds) && u.rolesIds.length) return u.rolesIds.map(Number);
+    return rolesDeUsuario(u).map((r) => Number(r.id)).filter((n) => n > 0);
+  }
+
+  function renderRolesUI(selectedIds = []) {
+    const selectedSet = new Set(selectedIds.map(Number));
+
+    if (rolesChecksContainer) {
+      if (!rolesOptions.length) {
+        rolesChecksContainer.innerHTML = `<span class="text-muted small">No hay roles activos disponibles.</span>`;
+      } else {
+        rolesChecksContainer.innerHTML = rolesOptions
+          .map((r) => {
+            const rid = Number(r.id_rol ?? r.id);
+            const checked = selectedSet.has(rid) ? "checked" : "";
+            return `
+              <label class="form-check form-check-inline bg-white border rounded-pill px-3 py-1 mb-0 d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+                <input class="form-check-input m-0" type="checkbox" name="roles[]" value="${escapeHtml(rid)}" ${checked} />
+                <span class="form-check-label small fw-semibold">${escapeHtml(r.nombre)}</span>
+              </label>
+            `;
+          })
           .join("");
+      }
     }
+
     if (rolFilter) {
       const actual = rolFilter.value;
       rolFilter.innerHTML =
         `<option value="">Todos los roles</option>` +
         rolesOptions
-          .map((r) => `<option value="${escapeHtml(String(r.id).toLowerCase())}">${escapeHtml(r.nombre)}</option>`)
+          .map((r) => `<option value="${escapeHtml(String(r.nombre).toLowerCase())}">${escapeHtml(r.nombre)}</option>`)
           .join("");
       rolFilter.value = actual;
     }
@@ -96,12 +114,15 @@ window.initModuloUsuarios = async function (container, ctx) {
   function actualizarResumen(lista) {
     const activos = lista.filter((u) => normalizarEstatus(u.estatus) === "Activo").length;
     const inactivos = lista.length - activos;
-    const rolesUnicos = new Set(lista.map((u) => String(u.rol || "").toLowerCase()).filter(Boolean)).size;
+    const rolesUnicos = new Set();
+    lista.forEach((u) => {
+      rolesDeUsuario(u).forEach((r) => rolesUnicos.add(String(r.nombre || "").toLowerCase()));
+    });
 
     container.querySelector("#statUsuariosTotal").textContent = lista.length;
     container.querySelector("#statUsuariosActivos").textContent = activos;
     container.querySelector("#statUsuariosInactivos").textContent = inactivos;
-    container.querySelector("#statUsuariosRoles").textContent = rolesUnicos;
+    container.querySelector("#statUsuariosRoles").textContent = rolesUnicos.size;
   }
 
   function aplicarFiltros() {
@@ -116,7 +137,9 @@ window.initModuloUsuarios = async function (container, ctx) {
         nombreCompleto.includes(q) ||
         String(u.cedula || "").toLowerCase().includes(q) ||
         String(u.correo || "").toLowerCase().includes(q);
-      const matchRol = !rol || String(u.rol || "").toLowerCase() === rol;
+      const matchRol =
+        !rol ||
+        rolesDeUsuario(u).some((r) => String(r.nombre || "").trim().toLowerCase() === rol);
       const matchEstatus = !estatus || normalizarEstatus(u.estatus) === estatus;
       return matchQ && matchRol && matchEstatus;
     });
@@ -144,11 +167,16 @@ window.initModuloUsuarios = async function (container, ctx) {
         const nombreCompleto = `${u.nombres || ""} ${u.apellidos || ""}`.trim() || u.correo || "Sin nombre";
         const estatusTxt = normalizarEstatus(u.estatus);
         const esActivo = estatusTxt === "Activo";
-        const targetEsAdmin = String(u.rol || "").toLowerCase() === "administrador";
+        const userRoles = rolesDeUsuario(u);
+        const targetEsAdmin = userRoles.some((r) => String(r.nombre || "").toLowerCase() === "administrador");
         const soyAdmin = rolActivo === "administrador";
 
         const allowEdit = canEdit && (soyAdmin || !targetEsAdmin);
         const allowDelete = canDelete && u.id !== usuario?.id && (soyAdmin || !targetEsAdmin);
+
+        const badgesRoles = userRoles.length
+          ? userRoles.map((r) => `<span class="badge text-bg-light border">${escapeHtml(r.nombre)}</span>`).join(" ")
+          : `<span class="text-muted small">Sin rol</span>`;
 
         const acciones = [];
         if (allowEdit) {
@@ -156,9 +184,9 @@ window.initModuloUsuarios = async function (container, ctx) {
             `<button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-edit-id="${escapeHtml(u.id)}" title="Editar"><i class="bi bi-pencil"></i><span class="d-none d-xl-inline ms-1">Editar</span></button>`
           );
         }
-        if (allowDelete) {
+        if (allowDelete && esActivo) {
           acciones.push(
-            `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-del-id="${escapeHtml(u.id)}" title="Eliminar"><i class="bi bi-trash3"></i><span class="d-none d-xl-inline ms-1">Eliminar</span></button>`
+            `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-del-id="${escapeHtml(u.id)}" title="Desactivar"><i class="bi bi-slash-circle"></i><span class="d-none d-xl-inline ms-1">Desactivar</span></button>`
           );
         }
 
@@ -172,7 +200,7 @@ window.initModuloUsuarios = async function (container, ctx) {
             </td>
             <td class="text-nowrap">${escapeHtml(u.cedula || "—")}</td>
             <td class="text-muted">${escapeHtml(u.correo || "—")}</td>
-            <td><span class="badge text-bg-light border text-capitalize">${escapeHtml(u.rolNombre || u.rol || "—")}</span></td>
+            <td><div class="d-flex flex-wrap gap-1">${badgesRoles}</div></td>
             <td>
               <span class="badge rounded-pill ${esActivo ? "text-bg-success" : "text-bg-secondary"}">
                 ${escapeHtml(estatusTxt)}
@@ -192,13 +220,11 @@ window.initModuloUsuarios = async function (container, ctx) {
   async function cargarOpcionesRoles() {
     try {
       const data = await apiRequest("/roles/options");
-      if (Array.isArray(data.roles) && data.roles.length) {
-        rolesOptions = data.roles;
-      }
+      rolesOptions = Array.isArray(data.roles) ? data.roles : [];
     } catch {
-      rolesOptions = [...ROLES_BASE];
+      rolesOptions = [];
     }
-    renderSelectRoles();
+    renderRolesUI([]);
   }
 
   async function cargarUsuarios() {
@@ -214,7 +240,7 @@ window.initModuloUsuarios = async function (container, ctx) {
 
     try {
       const data = await apiRequest("/usuarios");
-      usuariosCache = Array.isArray(data.usuarios) ? data.usuarios : (Array.isArray(data) ? data : []);
+      usuariosCache = Array.isArray(data.usuarios) ? data.usuarios : [];
       actualizarResumen(usuariosCache);
       aplicarFiltros();
     } catch (err) {
@@ -235,9 +261,10 @@ window.initModuloUsuarios = async function (container, ctx) {
   function abrirModalCrear() {
     if (!canCreate || !form || !modal) return;
     form.reset();
+    renderRolesUI([]);
     container.querySelector("#usuarioId").value = "";
     container.querySelector("#modalUsuarioTitle").textContent = "Nuevo usuario";
-    container.querySelector("#modalUsuarioSubtitle").textContent = "Completa los datos para registrar la cuenta.";
+    container.querySelector("#modalUsuarioSubtitle").textContent = "Completa los datos y selecciona uno o varios roles.";
     container.querySelector("#usuarioClave").required = true;
     container.querySelector("#usuarioClaveHelp").textContent = "Requerida al crear la cuenta (mínimo 8 caracteres).";
     modal.show();
@@ -246,6 +273,7 @@ window.initModuloUsuarios = async function (container, ctx) {
   function abrirModalEditar(u) {
     if (!canEdit || !form || !modal) return;
     form.reset();
+    renderRolesUI(idsRolesDeUsuario(u));
     container.querySelector("#usuarioId").value = u.id;
     container.querySelector("#usuarioCedula").value = u.cedula || "";
     container.querySelector("#usuarioNombres").value = u.nombres || "";
@@ -254,7 +282,6 @@ window.initModuloUsuarios = async function (container, ctx) {
     container.querySelector("#usuarioClave").value = "";
     container.querySelector("#usuarioClave").required = false;
     container.querySelector("#usuarioClaveHelp").textContent = "Déjala vacía para conservar la contraseña actual.";
-    container.querySelector("#usuarioRol").value = String(u.rol || "").toLowerCase();
     container.querySelector("#usuarioEstatus").value = normalizarEstatus(u.estatus);
     container.querySelector("#modalUsuarioTitle").textContent = "Editar usuario";
     container.querySelector("#modalUsuarioSubtitle").textContent = `Actualizando la cuenta de ${u.nombres || u.correo}.`;
@@ -289,7 +316,7 @@ window.initModuloUsuarios = async function (container, ctx) {
       usuarioAEliminar = u;
       const nombre = `${u.nombres || ""} ${u.apellidos || ""}`.trim() || u.correo;
       container.querySelector("#textoEliminarUsuario").textContent =
-        `¿Seguro que deseas eliminar la cuenta de "${nombre}"? Esta acción no se puede deshacer.`;
+        `La cuenta de "${nombre}" pasará a estatus Inactivo y se cerrarán sus sesiones activas.`;
       modalDel.show();
     }
   }, { signal });
@@ -301,18 +328,26 @@ window.initModuloUsuarios = async function (container, ctx) {
     if (esEdicion && !canEdit) return;
     if (!esEdicion && !canCreate) return;
 
+    const rolesSeleccionados = [...(rolesChecksContainer?.querySelectorAll('input[type="checkbox"]:checked') || [])]
+      .map((chk) => Number(chk.value))
+      .filter((n) => n > 0);
+
     const payload = {
       cedula: container.querySelector("#usuarioCedula").value.trim(),
       nombres: container.querySelector("#usuarioNombres").value.trim(),
       apellidos: container.querySelector("#usuarioApellidos").value.trim(),
       correo: container.querySelector("#usuarioCorreo").value.trim(),
       clave: container.querySelector("#usuarioClave").value,
-      rol: container.querySelector("#usuarioRol").value,
+      roles: rolesSeleccionados,
       estatus: container.querySelector("#usuarioEstatus").value,
     };
 
-    if (!payload.cedula || !payload.nombres || !payload.correo || !payload.rol) {
+    if (!payload.cedula || !payload.nombres || !payload.correo) {
       toast("Completa todos los campos obligatorios.", "warning");
+      return;
+    }
+    if (!payload.roles.length) {
+      toast("Selecciona al menos un rol para el usuario.", "warning");
       return;
     }
     if (!esEdicion && payload.clave.length < 8) {
@@ -354,12 +389,12 @@ window.initModuloUsuarios = async function (container, ctx) {
       await apiRequest(`/usuarios/${encodeURIComponent(usuarioAEliminar.id)}`, {
         method: "DELETE",
       });
-      toast(`Usuario eliminado correctamente.`, "success");
+      toast(`Usuario desactivado correctamente.`, "success");
       usuarioAEliminar = null;
       modalDel?.hide();
       await cargarUsuarios();
     } catch (err) {
-      toast(err.message || "No se pudo eliminar el usuario.", "danger");
+      toast(err.message || "No se pudo desactivar el usuario.", "danger");
     } finally {
       btnConfirmarDel.disabled = false;
     }
@@ -370,7 +405,6 @@ window.initModuloUsuarios = async function (container, ctx) {
     await cargarUsuarios();
   };
 
-  renderSelectRoles();
   await cargarOpcionesRoles();
   await cargarUsuarios();
 

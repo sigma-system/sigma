@@ -60,12 +60,17 @@ trait ResolvesAcademicoContext
         ?int $userId,
         int $periodoId,
         int $materiaId,
-        ?int $seccionId = null
+        ?int $seccionId = null,
+        ?int $carreraId = null
     ): ?ProfesorSeccion {
         $base = ProfesorSeccion::query()
             ->activos()
             ->where('id_periodo_academico', $periodoId)
             ->where('id_materia', $materiaId);
+
+        if ($carreraId !== null) {
+            $base->where('id_carrera', $carreraId);
+        }
 
         if ($seccionId !== null) {
             $base->where('id_seccion', $seccionId);

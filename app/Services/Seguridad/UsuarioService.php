@@ -65,11 +65,16 @@ class UsuarioService
         $rolFiltro = mb_strtolower(trim((string) ($filtros['rol'] ?? '')));
         if ($rolFiltro !== '') {
             $usuarios = $usuarios->filter(function (Usuario $usuario) use ($rolFiltro) {
-                $asignacion = $usuario->usuario_rols->firstWhere('estatus', true)
-                    ?? $usuario->usuario_rols->first();
+                return $usuario->usuario_rols
+                    ->where('estatus', true)
+                    ->contains(function ($ur) use ($rolFiltro) {
+                        if (! $ur->role) {
+                            return false;
+                        }
 
-                return $asignacion?->role
-                    && mb_strtolower(trim($asignacion->role->nombre)) === $rolFiltro;
+                        return (is_numeric($rolFiltro) && (int) $ur->role->id === (int) $rolFiltro)
+                            || mb_strtolower(trim($ur->role->nombre)) === $rolFiltro;
+                    });
             })->values();
         }
 
@@ -84,14 +89,10 @@ class UsuarioService
 
     public function crear(array $validated): Usuario
     {
-        $rol = $this->resolverRol($validated['rol']);
-        if (! $rol) {
-            throw ValidationException::withMessages(['rol' => 'El rol seleccionado no existe.']);
-        }
-
+        $roleIds = array_values(array_unique(array_map('intval', $validated['roles'])));
         $estatus = $this->parsearEstatus($validated['estatus'] ?? true) ?? true;
 
-        $usuario = DB::transaction(function () use ($validated, $rol, $estatus) {
+        $usuario = DB::transaction(function () use ($validated, $roleIds, $estatus) {
             $nuevo = Usuario::create([
                 'cedula' => trim($validated['cedula']),
                 'nombres' => trim($validated['nombres']),
@@ -107,7 +108,7 @@ class UsuarioService
                 'estatus' => $estatus,
             ]);
 
-            $this->sincronizarRolPrincipal($nuevo->id, $rol->id);
+            $this->sincronizarRoles($nuevo->id, $roleIds);
 
             return $nuevo;
         });
@@ -119,12 +120,9 @@ class UsuarioService
     {
         $usuario = Usuario::with('usuario_rols.role')->findOrFail($id);
 
-        $nuevoRol = null;
-        if (array_key_exists('rol', $validated)) {
-            $nuevoRol = $this->resolverRol($validated['rol']);
-            if (! $nuevoRol) {
-                throw ValidationException::withMessages(['rol' => 'El rol seleccionado no existe.']);
-            }
+        $roleIds = null;
+        if (array_key_exists('roles', $validated)) {
+            $roleIds = array_values(array_unique(array_map('intval', $validated['roles'])));
         }
 
         $nuevoEstatus = array_key_exists('estatus', $validated)
@@ -132,7 +130,8 @@ class UsuarioService
             : $usuario->estatus;
 
         $esAdminActual = $this->usuarioEsAdmin($usuario);
-        $pierdeAdminPorRol = $nuevoRol && mb_strtolower(trim($nuevoRol->nombre)) !== 'administrador';
+        $adminRoleId = Role::whereRaw('LOWER(TRIM(nombre)) = ?', ['administrador'])->value('id');
+        $pierdeAdminPorRol = $roleIds !== null && $adminRoleId && ! in_array((int) $adminRoleId, $roleIds, true);
         $pierdeAdminPorEstatus = ! $nuevoEstatus;
 
         if ($esAdminActual && ($pierdeAdminPorRol || $pierdeAdminPorEstatus)) {
@@ -141,12 +140,12 @@ class UsuarioService
             }
             if ($this->contarAdminsActivos() <= 1) {
                 throw ValidationException::withMessages([
-                    'rol' => 'Debe existir al menos un Administrador activo en el sistema.',
+                    'roles' => 'Debe existir al menos un Administrador activo en el sistema.',
                 ]);
             }
         }
 
-        DB::transaction(function () use ($usuario, $validated, $nuevoRol, $nuevoEstatus) {
+        DB::transaction(function () use ($usuario, $validated, $roleIds, $nuevoEstatus) {
             $datos = ['estatus' => $nuevoEstatus];
 
             foreach (['cedula', 'nombres', 'apellidos', 'genero', 'fecha_nacimiento', 'estado', 'municipio', 'parroquia', 'telefono'] as $campo) {
@@ -165,8 +164,8 @@ class UsuarioService
 
             $usuario->update($datos);
 
-            if ($nuevoRol) {
-                $this->sincronizarRolPrincipal($usuario->id, $nuevoRol->id);
+            if ($roleIds !== null) {
+                $this->sincronizarRoles($usuario->id, $roleIds);
             }
 
             if (! $nuevoEstatus) {
@@ -199,46 +198,36 @@ class UsuarioService
         return $this->obtener($usuario->id);
     }
 
-    private function sincronizarRolPrincipal(int $idUsuario, int $idRol): void
+    private function sincronizarRoles(int $idUsuario, array $roleIds): void
     {
         $now = now();
+
         DB::table('usuario_rol')
             ->where('id_usuarios', $idUsuario)
-            ->where('id_rol', '!=', $idRol)
+            ->whereNotIn('id_rol', $roleIds)
             ->update(['estatus' => false, 'updated_at' => $now]);
 
-        $existe = DB::table('usuario_rol')
-            ->where('id_usuarios', $idUsuario)
-            ->where('id_rol', $idRol)
-            ->exists();
-
-        if ($existe) {
-            DB::table('usuario_rol')
+        foreach ($roleIds as $idRol) {
+            $existe = DB::table('usuario_rol')
                 ->where('id_usuarios', $idUsuario)
                 ->where('id_rol', $idRol)
-                ->update(['estatus' => true, 'updated_at' => $now]);
-        } else {
-            DB::table('usuario_rol')->insert([
-                'id_usuarios' => $idUsuario,
-                'id_rol' => $idRol,
-                'estatus' => true,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+                ->exists();
+
+            if ($existe) {
+                DB::table('usuario_rol')
+                    ->where('id_usuarios', $idUsuario)
+                    ->where('id_rol', $idRol)
+                    ->update(['estatus' => true, 'updated_at' => $now]);
+            } else {
+                DB::table('usuario_rol')->insert([
+                    'id_usuarios' => $idUsuario,
+                    'id_rol' => $idRol,
+                    'estatus' => true,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
         }
-    }
-
-    private function resolverRol(mixed $valor): ?Role
-    {
-        if (is_numeric($valor)) {
-            return Role::find((int) $valor);
-        }
-
-        $nombre = mb_strtolower(trim((string) $valor));
-
-        return $nombre !== ''
-            ? Role::whereRaw('LOWER(TRIM(nombre)) = ?', [$nombre])->first()
-            : null;
     }
 
     private function usuarioEsAdmin(Usuario $usuario): bool

@@ -9,9 +9,14 @@ class UsuarioResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $asignacion = $this->usuario_rols->firstWhere('estatus', true)
-            ?? $this->usuario_rols->first();
-        $role = $asignacion?->role;
+        $rolesActivos = $this->usuario_rols
+            ->where('estatus', true)
+            ->map(fn ($ur) => $ur->role)
+            ->filter()
+            ->values();
+
+        $primerRol = $rolesActivos->first()
+            ?? $this->usuario_rols->first()?->role;
 
         return [
             'id' => $this->id,
@@ -19,9 +24,14 @@ class UsuarioResource extends JsonResource
             'nombres' => $this->nombres,
             'apellidos' => $this->apellidos,
             'correo' => $this->correo,
-            'rol' => $role ? mb_strtolower(trim($role->nombre)) : '',
-            'rolNombre' => $role?->nombre ?? 'Sin rol',
-            'id_rol' => $role?->id,
+            'roles' => $rolesActivos->map(fn ($r) => [
+                'id' => (int) $r->id,
+                'nombre' => $r->nombre,
+            ])->values()->all(),
+            'rolesIds' => $rolesActivos->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+            'rol' => $primerRol ? mb_strtolower(trim($primerRol->nombre)) : '',
+            'rolNombre' => $primerRol?->nombre ?? 'Sin rol',
+            'id_rol' => $primerRol?->id,
             'estatus' => $this->estatus ? 'Activo' : 'Inactivo',
         ];
     }

@@ -20,24 +20,80 @@ class AsistenciaService
 
     private const ESTADOS_BASE = ['presente', 'ausente', 'justificado'];
 
-    public function filtros(): array
+    public function filtros(?int $userId = null, array $params = []): array
     {
         $periodos = PeriodoAcademico::query()
             ->activos()
             ->orderByDesc('id')
             ->get(['id', 'nombre', 'fecha_inicio', 'fecha_culminacion']);
 
+        if ($periodos->isEmpty()) {
+            return [
+                'periodoActivo' => null,
+                'periodos' => [],
+                'carreras' => [],
+                'materias' => [],
+                'secciones' => [],
+            ];
+        }
+
+        $periodo = $this->resolverPeriodo($params['periodo'] ?? null) ?? $periodos->first();
+        $roles = $this->rolesUsuario($userId);
+        $filtrarPorProfesor = ! $this->esGestor($roles) && in_array('profesor', $roles, true) && $userId;
+
+        $baseOferta = fn () => DB::table('profesor_seccion')
+            ->where('profesor_seccion.id_periodo_academico', $periodo->id)
+            ->where('profesor_seccion.estatus', true)
+            ->when($filtrarPorProfesor, fn ($q) => $q->where('profesor_seccion.id_usuario', $userId));
+
+        $carreras = $baseOferta()
+            ->join('carreras', 'profesor_seccion.id_carrera', '=', 'carreras.id')
+            ->where('carreras.estatus', true)
+            ->distinct()
+            ->orderBy('carreras.nombre')
+            ->get(['carreras.id', 'carreras.nombre']);
+
+        $carreraId = isset($params['carrera_id']) && is_numeric($params['carrera_id'])
+            ? (int) $params['carrera_id']
+            : null;
+
+        $materias = collect();
+        if ($carreraId !== null) {
+            $materias = $baseOferta()
+                ->join('materias', 'profesor_seccion.id_materia', '=', 'materias.id')
+                ->where('profesor_seccion.id_carrera', $carreraId)
+                ->where('materias.estatus', true)
+                ->distinct()
+                ->orderBy('materias.nombre')
+                ->get(['materias.id', 'materias.codigo', 'materias.nombre']);
+        }
+
+        $materia = $this->resolverMateria($params['materia_id'] ?? null);
+        $secciones = collect();
+        if ($carreraId !== null && $materia !== null) {
+            $secciones = $baseOferta()
+                ->join('secciones', 'profesor_seccion.id_seccion', '=', 'secciones.id')
+                ->where('profesor_seccion.id_carrera', $carreraId)
+                ->where('profesor_seccion.id_materia', $materia->id)
+                ->where('secciones.estatus', true)
+                ->distinct()
+                ->orderBy('secciones.nombre')
+                ->get(['secciones.id', 'secciones.nombre']);
+        }
+
         return [
-            'periodoActivo' => $periodos->first()?->nombre,
+            'periodoActivo' => $periodos->first()->nombre,
             'periodos' => $periodos,
-            'materias' => Materia::query()->activos()->orderBy('nombre')->get(['id', 'codigo', 'nombre']),
-            'secciones' => Seccione::query()->activos()->orderBy('nombre')->get(['id', 'nombre']),
+            'carreras' => $carreras,
+            'materias' => $materias,
+            'secciones' => $secciones,
         ];
     }
 
     public function obtenerAsistencia(?int $userId, array $params): array
     {
         $periodo = $this->resolverPeriodo($params['periodo'] ?? null);
+        $carreraId = isset($params['carrera_id']) && is_numeric($params['carrera_id']) ? (int) $params['carrera_id'] : null;
         $materia = $this->resolverMateria($params['materia_id'] ?? null);
         $seccion = $this->resolverSeccion($params['seccion'] ?? null);
         $fecha = trim((string) ($params['fecha'] ?? ''));
@@ -46,7 +102,7 @@ class AsistenciaService
             return ['estudiantes' => [], 'record' => null];
         }
 
-        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion->id);
+        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion->id, $carreraId);
         if (! $ps) {
             return [
                 'estudiantes' => [],
@@ -101,6 +157,7 @@ class AsistenciaService
     public function guardarAsistencia(?int $userId, array $validated): array
     {
         $periodo = $this->resolverPeriodo($validated['periodo']);
+        $carreraId = isset($validated['carrera_id']) && is_numeric($validated['carrera_id']) ? (int) $validated['carrera_id'] : null;
         $materia = $this->resolverMateria($validated['materia_id']);
         $seccion = $this->resolverSeccion($validated['seccion']);
 
@@ -110,7 +167,7 @@ class AsistenciaService
             ]);
         }
 
-        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion->id);
+        $ps = $this->buscarProfesorSeccion($userId, $periodo->id, $materia->id, $seccion->id, $carreraId);
         if (! $ps) {
             throw ValidationException::withMessages([
                 'seccion' => 'No existe una asignación docente activa para esa materia y sección en el periodo seleccionado.',

@@ -36,6 +36,10 @@ class RoleService
 
         $roles = Role::query()
             ->with(['rol_permisos.modulo', 'rol_permisos.permiso'])
+            ->withCount(['usuario_rols as usuarios_activos_count' => function ($q) {
+                $q->where('estatus', true)
+                    ->whereHas('usuario', fn ($u) => $u->where('estatus', true));
+            }])
             ->orderBy('id')
             ->get();
 
@@ -91,30 +95,27 @@ class RoleService
         return $this->empaquetarRol($role);
     }
 
-    public function eliminar(int $id): void
+    public function eliminar(int $id): array
     {
         $role = Role::findOrFail($id);
 
         if ($this->esRolSistema($role)) {
             throw ValidationException::withMessages([
-                'rol' => 'El rol del sistema Administrador no puede eliminarse.',
+                'rol' => 'El rol del sistema Administrador no puede desactivarse.',
             ]);
         }
 
-        $usuariosActivos = DB::table('usuario_rol')
-            ->join('usuarios', 'usuario_rol.id_usuarios', '=', 'usuarios.id')
-            ->where('usuario_rol.id_rol', $role->id)
-            ->where('usuario_rol.estatus', true)
-            ->where('usuarios.estatus', true)
-            ->count();
+        $usuariosActivos = $this->contarUsuariosActivos($role->id);
 
         if ($usuariosActivos > 0) {
             throw ValidationException::withMessages([
-                'rol' => "No se puede eliminar el rol porque tiene {$usuariosActivos} usuario(s) activo(s) asignado(s).",
+                'rol' => "No se puede desactivar el rol porque tiene {$usuariosActivos} usuario(s) activo(s) asignado(s).",
             ]);
         }
 
-        DB::transaction(fn () => $role->delete());
+        DB::transaction(fn () => $role->update(['estatus' => false]));
+
+        return $this->empaquetarRol($role->refresh());
     }
 
     public function sincronizarPermisos(int $id, array $permisosPayload): array
@@ -165,9 +166,23 @@ class RoleService
         );
     }
 
+    private function contarUsuariosActivos(int $roleId): int
+    {
+        return (int) DB::table('usuario_rol')
+            ->join('usuarios', 'usuario_rol.id_usuarios', '=', 'usuarios.id')
+            ->where('usuario_rol.id_rol', $roleId)
+            ->where('usuario_rol.estatus', true)
+            ->where('usuarios.estatus', true)
+            ->count();
+    }
+
     private function empaquetarRol(Role $role): array
     {
         $role->load(['rol_permisos.modulo', 'rol_permisos.permiso']);
+        $role->loadCount(['usuario_rols as usuarios_activos_count' => function ($q) {
+            $q->where('estatus', true)
+                ->whereHas('usuario', fn ($u) => $u->where('estatus', true));
+        }]);
 
         return [
             'role' => $role,

@@ -58,12 +58,13 @@ class RolesController extends Controller
         ], 200);
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, int $id): JsonResponse
     {
-        $this->roleService->eliminar($id);
+        $data = $this->roleService->eliminar($id);
 
         return response()->json([
-            'message' => 'Rol eliminado correctamente.',
+            'message' => 'Rol desactivado correctamente.',
+            'role' => (new RoleResource($data['role'], $data['modulos'], $data['actions']))->resolve($request),
         ], 200);
     }
 
