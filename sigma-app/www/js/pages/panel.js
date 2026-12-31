@@ -85,6 +85,18 @@ const RUTAS_MODULOS = {
     moduloKey: "Inscripciones",
     init: () => window.initModuloInscripciones,
   },
+  horarios: {
+    icono: "bi-calendar-week",
+    url: "../modulos/horarios.html",
+    moduloKey: "Horarios",
+    init: () => window.initModuloHorarios,
+  },
+  horario: {
+    icono: "bi-calendar-week",
+    url: "../modulos/horarios.html",
+    moduloKey: "Horarios",
+    init: () => window.initModuloHorarios,
+  },
 };
 
 const user = obtenerUsuario();

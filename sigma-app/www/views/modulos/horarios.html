@@ -1,0 +1,222 @@
+<div class="d-flex flex-column gap-3">
+  <!-- Encabezado -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="sigma-module-toolbar">
+      <div>
+        <h1 class="h5 fw-bold mb-1">Horarios Semanales</h1>
+        <p class="text-muted small mb-0" id="horariosSubtitle">Consulta y gestión de bloques horarios por período, carrera, sección, profesor o estudiante.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap align-items-center">
+        <ul class="nav nav-pills gap-1" id="horVistaTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneHorGrid" type="button" role="tab">
+              <i class="bi bi-calendar-week me-1"></i>Cuadrícula
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-3 py-1" data-bs-toggle="pill" data-bs-target="#paneHorLista" type="button" role="tab">
+              <i class="bi bi-list-ul me-1"></i>Listado
+            </button>
+          </li>
+        </ul>
+        <button type="button" class="btn btn-sm sigma-btn-primary rounded-pill px-3" id="btnNuevoHorario">
+          <i class="bi bi-plus-circle me-1"></i>Asignar bloque
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta -->
+  <div id="horariosAlert" class="alert d-none rounded-4 mb-0" role="alert"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row row-cols-2 row-cols-xl-4 g-3">
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-primary-subtle text-primary"><i class="bi bi-clock-fill"></i></span>
+        <div>
+          <div class="text-muted small">Bloques</div>
+          <div class="h5 fw-bold mb-0" id="statHorBloques">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-success-subtle text-success"><i class="bi bi-book-half"></i></span>
+        <div>
+          <div class="text-muted small">Materias</div>
+          <div class="h5 fw-bold mb-0" id="statHorMaterias">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-info-subtle text-info"><i class="bi bi-calendar-check-fill"></i></span>
+        <div>
+          <div class="text-muted small">Días activos</div>
+          <div class="h5 fw-bold mb-0" id="statHorDias">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="sigma-stat-card d-flex align-items-center gap-3">
+        <span class="sigma-stat-icon bg-warning-subtle text-warning"><i class="bi bi-calendar3"></i></span>
+        <div>
+          <div class="text-muted small">Período</div>
+          <div class="h6 fw-bold mb-0 text-truncate" id="statHorPeriodo">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="sigma-card-panel p-3 p-md-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-lg-2" id="horModoWrap">
+        <label for="horModo" class="form-label small fw-semibold mb-1">Consultar por</label>
+        <select class="form-select" id="horModo">
+          <option value="seccion">Sección / Oferta</option>
+          <option value="profesor">Profesor</option>
+          <option value="estudiante">Estudiante</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="horPeriodo" class="form-label small fw-semibold mb-1">Período</label>
+        <select class="form-select" id="horPeriodo"></select>
+      </div>
+      <div class="col-6 col-lg-2" id="horCarreraWrap">
+        <label for="horCarrera" class="form-label small fw-semibold mb-1">Carrera</label>
+        <select class="form-select" id="horCarrera">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2" id="horSemestreWrap">
+        <label for="horSemestre" class="form-label small fw-semibold mb-1">Semestre</label>
+        <select class="form-select" id="horSemestre">
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2" id="horSeccionWrap">
+        <label for="horSeccion" class="form-label small fw-semibold mb-1">Sección</label>
+        <select class="form-select" id="horSeccion">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2 d-none" id="horProfesorWrap">
+        <label for="horProfesor" class="form-label small fw-semibold mb-1">Profesor</label>
+        <select class="form-select" id="horProfesor">
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <div class="col-12 col-lg-4 d-none" id="horEstudianteWrap">
+        <label for="horEstudiante" class="form-label small fw-semibold mb-1">Estudiante</label>
+        <select class="form-select" id="horEstudiante">
+          <option value="">Selecciona estudiante…</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2" id="horSearchWrap">
+        <label for="horSearch" class="form-label small fw-semibold mb-1">Buscar</label>
+        <input type="search" class="form-control" id="horSearch" placeholder="Materia…" autocomplete="off" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Vistas -->
+  <div class="tab-content">
+    <!-- Cuadrícula semanal -->
+    <div class="tab-pane fade show active" id="paneHorGrid" role="tabpanel">
+      <div class="sigma-card-panel p-2 p-md-3">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0" id="horGridTable">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" class="text-nowrap text-center" style="min-width: 110px;">Bloque / Hora</th>
+                <th scope="col" class="text-center" style="min-width: 150px;">Lunes</th>
+                <th scope="col" class="text-center" style="min-width: 150px;">Martes</th>
+                <th scope="col" class="text-center" style="min-width: 150px;">Miércoles</th>
+                <th scope="col" class="text-center" style="min-width: 150px;">Jueves</th>
+                <th scope="col" class="text-center" style="min-width: 150px;">Viernes</th>
+                <th scope="col" class="text-center" style="min-width: 150px;">Sábado</th>
+              </tr>
+            </thead>
+            <tbody id="horGridBody">
+              <tr><td colspan="7" class="sigma-empty-state">Cargando cuadrícula horaria…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listado -->
+    <div class="tab-pane fade" id="paneHorLista" role="tabpanel">
+      <div class="sigma-card-panel p-3 p-md-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle sigma-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Día</th>
+                <th scope="col">Horario</th>
+                <th scope="col">Materia</th>
+                <th scope="col" class="text-center">Sección</th>
+                <th scope="col">Profesor</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="horListaBody">
+              <tr><td colspan="6" class="sigma-empty-state">Cargando horarios…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear / Editar Bloque Horario -->
+<div class="modal fade" id="modalHorario" tabindex="-1" aria-labelledby="modalHorarioTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="formHorario">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <h2 class="modal-title h5 fw-bold" id="modalHorarioTitle">Asignar bloque horario</h2>
+            <p class="text-muted small mb-0">El sistema valida automáticamente choques de profesor y sección.</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <input type="hidden" id="horBloqueId" />
+          <div class="mb-3">
+            <label for="horModalOferta" class="form-label small fw-semibold">Materia / Sección ofertada</label>
+            <select class="form-select" id="horModalOferta" required>
+              <option value="">Selecciona una oferta…</option>
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="horModalDia" class="form-label small fw-semibold">Día</label>
+              <select class="form-select" id="horModalDia" required>
+                <option value="Lunes">Lunes</option>
+                <option value="Martes">Martes</option>
+                <option value="Miercoles">Miércoles</option>
+                <option value="Jueves">Jueves</option>
+                <option value="Viernes">Viernes</option>
+                <option value="Sabado">Sábado</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="horModalBloque" class="form-label small fw-semibold">Bloque de hora</label>
+              <select class="form-select" id="horModalBloque" required></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn sigma-btn-primary rounded-pill px-4" id="btnGuardarHorario">
+            <i class="bi bi-check2 me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

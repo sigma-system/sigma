@@ -125,12 +125,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/inscripciones/materias/{id}/retirar', [InscripcionController::class, 'retirarMateria'])->whereNumber('id');
 
     Route::prefix('horarios')->group(function () {
+        Route::get('/', [HorarioController::class, 'index']);
         Route::get('/bloques', [HorarioController::class, 'bloquesDisponibles']);
         Route::get('/estudiante/{idEstudiante}/periodo/{idPeriodo}', [HorarioController::class, 'horarioEstudiante']);
         Route::get('/profesor/{idProfesor}/periodo/{idPeriodo}', [HorarioController::class, 'horarioProfesor']);
         Route::get('/seccion/{idProfesorSeccion}', [HorarioController::class, 'horarioSeccion']);
 
         Route::post('/asignar', [HorarioController::class, 'asignarBloques']);
-        Route::delete('/bloque/{idHorario}', [HorarioController::class, 'eliminarBloque']);
+        Route::put('/bloque/{idHorario}', [HorarioController::class, 'actualizarBloque'])->whereNumber('idHorario');
+        Route::delete('/bloque/{idHorario}', [HorarioController::class, 'eliminarBloque'])->whereNumber('idHorario');
     });
 });
